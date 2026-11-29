@@ -89,9 +89,9 @@ Tailwind の既定スケール（4px グリッド）を使う。任意値は使�
 | パレット色の直書き（`bg-gray-100`, `text-black`, `bg-white` など）、色の任意値（`bg-[#e5e5e5]`）、`style` での色指定 | Foundations/Colors「使い方のルール」 | `design-system/no-palette-color`（`style` は対象外） |
 | 任意値（`p-[13px]`, `max-w-[425px]`, `leading-[1.8]`） | Foundations/Layout「Spacing」 | `design-system/no-arbitrary-value` |
 | 画面ごとに `<main>` の余白・最大幅・間隔を書く | Foundations/Layout「ページの骨組み」 | — |
-| `DialogContent` の幅を `className` で決める（`sm:max-w-md` など） | UI/Dialog「ガイドライン」 | — |
-| カード・ボタン・入力欄などの面に影を付ける（`shadow-sm`, `shadow`） | Foundations/Elevation | — |
-| 見出しの `leading-none`、字間を詰める `tracking-tight` | Foundations/Typography「サイズと行間」 | — |
-| `<button>` や `<input>` の自作スタイリング | UI/Button・UI/Input の「Docs」 | — |
+| `DialogContent` の幅を `className` で決める（`sm:max-w-md` など） | UI/Dialog「ガイドライン」 | `design-system/no-dialog-content-width` |
+| カード・ボタン・入力欄などの面に影を付ける（`shadow-sm`, `shadow`） | Foundations/Elevation | `design-system/no-surface-shadow`（`shadow-md`・`shadow-lg` 以外の強さの影） |
+| 見出しの `leading-none`、字間を詰める `tracking-tight` | Foundations/Typography「サイズと行間」 | `design-system/no-tight-typography`（見出しは `h1`〜`h6` と名前が `Title` で終わる部品） |
+| `<button>` や `<input>` の自作スタイリング | UI/Button・UI/Input の「Docs」 | `design-system/no-raw-form-element`（`className` を付けた生タグ。`ui/` は対象外） |
 | `className` で variant の見た目を上書き（`<Button className="bg-red-500">`） | Foundations/Introduction「基本ルール」、UI/Button「ガイドライン」 | 色の部分は検出される |
 | 画面ごとの独自カードや独自ラベル | Foundations/Introduction「基本ルール」 | — |
