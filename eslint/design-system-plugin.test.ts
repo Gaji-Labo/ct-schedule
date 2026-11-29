@@ -3,7 +3,10 @@ import { RuleTester } from "eslint";
 import typescriptParser from "@typescript-eslint/parser";
 import plugin, {
   findArbitraryValues,
+  findDialogContentWidths,
+  findDisallowedShadows,
   findPaletteColors,
+  findTightTypography,
   toUtility,
 } from "./design-system-plugin.mjs";
 
@@ -79,6 +82,58 @@ describe("findArbitraryValues", () => {
   });
 });
 
+describe("findDisallowedShadows", () => {
+  test("shadow-md・shadow-lg 以外の強さの影を検出する", () => {
+    expect(
+      findDisallowedShadows("shadow shadow-sm shadow-xs shadow-xl shadow-2xl shadow-inner"),
+    ).toEqual(["shadow", "shadow-sm", "shadow-xs", "shadow-xl", "shadow-2xl", "shadow-inner"]);
+  });
+
+  test("variant 付きも検出する", () => {
+    expect(findDisallowedShadows("hover:shadow-sm")).toEqual(["hover:shadow-sm"]);
+  });
+
+  test("浮く要素の影・影を消すクラス・影以外は検出しない", () => {
+    expect(
+      findDisallowedShadows("shadow-md shadow-lg shadow-none data-[state=open]:shadow-md border"),
+    ).toEqual([]);
+  });
+});
+
+describe("findTightTypography", () => {
+  test("字間を詰める tracking はどの要素でも検出する", () => {
+    expect(findTightTypography("tracking-tight tracking-tighter", "p")).toEqual([
+      "tracking-tight",
+      "tracking-tighter",
+    ]);
+    expect(findTightTypography("md:tracking-tight", null)).toEqual(["md:tracking-tight"]);
+  });
+
+  test("見出しの leading-none を検出する", () => {
+    expect(findTightTypography("text-2xl leading-none", "h1")).toEqual(["leading-none"]);
+    expect(findTightTypography("leading-none", "DialogTitle")).toEqual(["leading-none"]);
+  });
+
+  test("見出し以外の leading-none と、字間を広げる tracking は検出しない", () => {
+    expect(findTightTypography("leading-none", "span")).toEqual([]);
+    expect(findTightTypography("leading-none", null)).toEqual([]);
+    expect(findTightTypography("tracking-widest tracking-normal", "h2")).toEqual([]);
+  });
+});
+
+describe("findDialogContentWidths", () => {
+  test("DialogContent に書いた幅のクラスを検出する", () => {
+    expect(
+      findDialogContentWidths("sm:max-w-md w-full min-w-80 gap-6", "DialogContent"),
+    ).toEqual(["sm:max-w-md", "w-full", "min-w-80"]);
+  });
+
+  test("DialogContent 以外の要素の幅は検出しない", () => {
+    expect(findDialogContentWidths("max-w-md", "div")).toEqual([]);
+    expect(findDialogContentWidths("max-w-md", null)).toEqual([]);
+  });
+});
+
 ruleTester.run("no-palette-color", plugin.rules["no-palette-color"], {
   valid: [
     { code: '<div className="bg-muted text-muted-foreground" />' },
@@ -124,6 +179,83 @@ ruleTester.run("no-arbitrary-value", plugin.rules["no-arbitrary-value"], {
     {
       code: 'cn("sm:max-w-[425px]")',
       errors: [{ messageId: "arbitraryValue" }],
+    },
+  ],
+});
+
+ruleTester.run("no-surface-shadow", plugin.rules["no-surface-shadow"], {
+  valid: [
+    { code: '<div className="rounded-lg border bg-card" />' },
+    { code: 'cn("border shadow-md", className)' },
+  ],
+  invalid: [
+    {
+      code: '<div className="rounded-lg border shadow-sm" />',
+      errors: [{ messageId: "surfaceShadow", data: { className: "shadow-sm" } }],
+    },
+    {
+      code: '<Button className={cn("shadow", isActive && "shadow-xl")} />',
+      errors: [{ messageId: "surfaceShadow" }, { messageId: "surfaceShadow" }],
+    },
+  ],
+});
+
+ruleTester.run("no-tight-typography", plugin.rules["no-tight-typography"], {
+  valid: [
+    { code: '<h1 className="text-2xl font-bold leading-snug" />' },
+    // 見出し以外 (Label など) の leading-none は対象外
+    { code: '<span className="text-sm leading-none" />' },
+    { code: 'cva("text-sm font-medium leading-none")' },
+  ],
+  invalid: [
+    {
+      code: '<h2 className="text-xl leading-none" />',
+      errors: [{ messageId: "tightTypography", data: { className: "leading-none" } }],
+    },
+    {
+      code: '<DialogTitle className={cn("leading-none", className)} />',
+      errors: [{ messageId: "tightTypography" }],
+    },
+    {
+      code: '<p className="tracking-tight" />',
+      errors: [{ messageId: "tightTypography", data: { className: "tracking-tight" } }],
+    },
+  ],
+});
+
+ruleTester.run("no-dialog-content-width", plugin.rules["no-dialog-content-width"], {
+  valid: [
+    { code: '<DialogContent size="confirm" />' },
+    { code: '<DialogContent className="gap-6" />' },
+    { code: '<div className="max-w-md" />' },
+  ],
+  invalid: [
+    {
+      code: '<DialogContent className="sm:max-w-md" />',
+      errors: [{ messageId: "dialogContentWidth", data: { className: "sm:max-w-md" } }],
+    },
+    {
+      code: '<DialogContent className={cn("w-full", className)} />',
+      errors: [{ messageId: "dialogContentWidth" }],
+    },
+  ],
+});
+
+ruleTester.run("no-raw-form-element", plugin.rules["no-raw-form-element"], {
+  valid: [
+    { code: '<Button variant="outline">保存</Button>' },
+    // スタイリングしていない生タグは対象外
+    { code: '<input type="hidden" name="id" value={id} />' },
+    { code: '<button type="submit">送信</button>' },
+  ],
+  invalid: [
+    {
+      code: '<button className="rounded-md border px-4">保存</button>',
+      errors: [{ messageId: "rawFormElement", data: { element: "button" } }],
+    },
+    {
+      code: '<input className={cn("h-9 border", className)} />',
+      errors: [{ messageId: "rawFormElement", data: { element: "input" } }],
     },
   ],
 });
