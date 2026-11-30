@@ -1,6 +1,7 @@
 import { User } from "@/app/actions";
 import { filterFromToday, mondays, PROJECT_START_DATE } from "@/src/utils/date";
 import { getHolidayName, Holiday, isHolidayMonday } from "@/src/utils/holiday";
+import { findSkip, Skip } from "@/src/utils/skip";
 import { parse } from "date-fns";
 
 type Pair = [User, User | null];
@@ -62,6 +63,9 @@ export type CT = {
   round: Round | null;
   isHoliday: boolean;
   holidayName?: string;
+  /** 手動でスキップした週だけ true */
+  isSkipped?: boolean;
+  skipReason?: string;
 };
 export type Schedule = CT[];
 
@@ -94,6 +98,7 @@ export function generateCTSchedules(
   rounds: Round[],
   dateList: string[] = futureMondaysFromToday,
   holidays: Holiday[] = [],
+  skips: Skip[] = [],
 ): Schedule {
   if (rounds.length === 0) return [];
 
@@ -113,6 +118,18 @@ export function generateCTSchedules(
     if (isHolidayMonday(date, holidays)) {
       const holidayName = getHolidayName(date, holidays);
       return { date, round: null, isHoliday: true, holidayName };
+    }
+
+    // 手動スキップの処理（祝日と同じく、ペアは翌週にずれる）
+    const skip = findSkip(date, skips);
+    if (skip) {
+      return {
+        date,
+        round: null,
+        isHoliday: false,
+        isSkipped: true,
+        ...(skip.reason && { skipReason: skip.reason }),
+      };
     }
 
     const roundIndex = (weekOffset + roundPointer) % rounds.length;

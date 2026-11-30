@@ -240,4 +240,46 @@ describe("generateCTSchedules", () => {
     expect(result[0].round).toBe(rounds[0]);
     expect(result[2].round).toBe(rounds[1]);
   });
+
+  describe("手動スキップ", () => {
+    const dateList = ["2025/8/4(月)", "2025/8/11(月)", "2025/8/18(月)"];
+    const rounds: Round[] = [
+      [[alice, bob]],
+      [[alice, charlie]],
+      [[bob, charlie]],
+    ];
+
+    test("スキップした週は組み合わせが無く、そのペアは翌週にずれる", () => {
+      const skips = [{ date: "2025-08-11", reason: "定例延長" }];
+      const result = generateCTSchedules(rounds, dateList, [], skips);
+
+      expect(result[0].round).toBe(rounds[0]);
+      expect(result[1]).toEqual({
+        date: "2025/8/11(月)",
+        round: null,
+        isHoliday: false,
+        isSkipped: true,
+        skipReason: "定例延長",
+      });
+      expect(result[2].round).toBe(rounds[1]);
+    });
+
+    test("理由が無いスキップは skipReason を持たない", () => {
+      const skips = [{ date: "2025-08-11", reason: null }];
+      const result = generateCTSchedules(rounds, dateList, [], skips);
+
+      expect(result[1].isSkipped).toBe(true);
+      expect(result[1].skipReason).toBeUndefined();
+    });
+
+    test("祝日とスキップが同じ日なら祝日として扱う", () => {
+      const holidays = [{ date: "2025-08-11", name: "山の日" }];
+      const skips = [{ date: "2025-08-11", reason: "定例延長" }];
+      const result = generateCTSchedules(rounds, dateList, holidays, skips);
+
+      expect(result[1].isHoliday).toBe(true);
+      expect(result[1].isSkipped).toBeUndefined();
+      expect(result[2].round).toBe(rounds[1]);
+    });
+  });
 });
