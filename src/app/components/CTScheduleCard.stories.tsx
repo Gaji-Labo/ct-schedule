@@ -3,7 +3,9 @@ import { createMember, createMembers, createSchedules } from "@/src/design-syste
 import { repoUrl } from "@/src/design-system/repo";
 import { ctScheduleCardKnown } from "@/src/design-system/a11y-known";
 import type { CT } from "@/src/utils/member";
+import { Button } from "@/components/ui/button";
 import { CTScheduleCard } from "./CTScheduleCard";
+import { CTSkipWeekDialog } from "./CTSkipWeekDialog";
 
 const regularWeek = createSchedules(createMembers(6), 12).find((s) => !s.isHoliday) as CT;
 const oddWeek = createSchedules(createMembers(5), 12).find((s) => !s.isHoliday) as CT;
@@ -24,6 +26,11 @@ const meta = {
           "- `index=0`: 今週（直近）のカード。強調枠で示す",
           "- 祝日の週: 組み合わせは無く、祝日名のラベルだけを出す",
           "- 参加人数が奇数: 1人が「お休み」になる",
+          "- 手動でスキップした週: 祝日の週と同じ見た目で、祝日名の代わりに理由（空なら「CTなし」）を出す",
+          "",
+          "**操作（`action`）**",
+          "- ログイン中だけ、カードの下に操作を渡す。本物は `CTScheduleCarouselContainer` が、祝日でない週に「この週をスキップ」（`CTSkipWeekDialog`）か「スキップを取り消す」を渡す",
+          "- 操作はカードの下端にそろえる（カルーセルの中でカードの高さがそろうため）",
           "",
           `※ 現状はパレット色（gray-*）の直書きが残っている（[eslint.config.mjs](${repoUrl("eslint.config.mjs")}) の既知の違反リスト）。`,
           "Semantic トークン（`border-highlight-current` / `bg-status-holiday` / `bg-status-rest` など）への置き換え前後を、この Story で確認する。",
@@ -88,5 +95,43 @@ export const WithoutHuddle: Story = {
         [createMember(2), createMember(3)],
       ],
     },
+  },
+};
+
+const skippedWeek = {
+  date: "2026/12/7(月)",
+  round: null,
+  isHoliday: false,
+  isSkipped: true,
+  skipReason: "定例延長",
+} satisfies CT;
+
+/** 手動でスキップした週（理由あり） */
+export const Skipped: Story = {
+  args: { schedule: skippedWeek },
+};
+
+/** 手動でスキップした週（理由なし。「CTなし」を出す） */
+export const SkippedWithoutReason: Story = {
+  args: { schedule: { ...skippedWeek, skipReason: undefined } },
+};
+
+/** ログイン中の通常の週。下に「この週をスキップ」が出る（Storybook では保存しない） */
+export const WithSkipAction: Story = {
+  args: {
+    action: <CTSkipWeekDialog date={regularWeek.date} onSkip={async () => {}} />,
+  },
+};
+
+/** ログイン中のスキップした週。下に「スキップを取り消す」が出る */
+export const SkippedWithCancelAction: Story = {
+  args: {
+    schedule: skippedWeek,
+    // 本物は CTScheduleCarouselContainer の中のボタン（サーバーアクション removeSkip を呼ぶ）
+    action: (
+      <Button variant="outline" size="sm">
+        スキップを取り消す
+      </Button>
+    ),
   },
 };

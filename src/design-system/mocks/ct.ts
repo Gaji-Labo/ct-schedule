@@ -8,6 +8,7 @@ import type { User } from "@/app/actions";
 import { filterFromToday, mondays } from "@/src/utils/date";
 import type { Holiday } from "@/src/utils/holiday";
 import { generateCTSchedules, generateRoundRobinPairs, type Schedule } from "@/src/utils/member";
+import { toSkipDate, type Skip } from "@/src/utils/skip";
 
 const HANDLES = [
   "yamada", "sato", "suzuki", "tanaka", "takahashi",
@@ -57,8 +58,16 @@ export const mockHolidays: Holiday[] = [
 ];
 
 /** 本番と同じロジックで、今日以降 weeks 週分のスケジュールを作る */
-export function createSchedules(members: User[], weeks = 12): Schedule {
+export function createSchedules(members: User[], weeks = 12, skips: Skip[] = []): Schedule {
   const rounds = generateRoundRobinPairs(members);
   const dates = filterFromToday(mondays).slice(0, weeks);
-  return generateCTSchedules(rounds, dates, mockHolidays);
+  return generateCTSchedules(rounds, dates, mockHolidays, skips);
+}
+
+/**
+ * 今日から数えて weekIndex 番目（0 が今週）の月曜を手動スキップにする。
+ * 週は Storybook を開いた日から並ぶので、日付を固定せずに作る
+ */
+export function createSkip(weekIndex: number, reason: string | null = null): Skip {
+  return { date: toSkipDate(filterFromToday(mondays)[weekIndex]), reason };
 }
