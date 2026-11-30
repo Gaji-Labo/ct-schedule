@@ -14,7 +14,7 @@ const meta = {
           "",
           "- 理由は任意（20文字まで）。入れた理由はカードに祝日名と同じように出る。空なら「CTなし」",
           "- 20文字を超えても入力はできる。超えた時点で入力欄をエラーの状態（`aria-invalid` と `InputErrorMessage`）にし、「スキップする」を押せなくする。前後の空白は数えない",
-          "- スキップした週のペアは翌週にずれる（ダイアログの説明に書く）",
+          "- スキップした週のペアはお休みになり、翌週以降の組み合わせは変わらない（ダイアログの説明に書く）",
           "- もう一度「スキップを取り消す」で戻せるので、取り消せない操作ではない。実行ボタンは `default`",
           "- 保存は `onSkip` で渡す（本物は `CTScheduleCarouselContainer` がサーバーアクション `addSkip` を呼び、toast を出す）。失敗したら `onSkip` が throw し、ダイアログは入力を残したまま開いておく",
         ].join("\n"),
@@ -42,7 +42,7 @@ export const ShouldSkipWithReason: Story = {
     const body = within(canvasElement.ownerDocument.body);
     const dialog = await body.findByRole("dialog", { name: "12/7(月) のCTをスキップ" });
     // 開くアニメーションが終わるまで待つ
-    await waitFor(() => expect(within(dialog).getByText("この週のペアは翌週にずれます")).toBeVisible());
+    await waitFor(() => expect(within(dialog).getByText("この週のペアはお休みになります。翌週以降の組み合わせは変わりません")).toBeVisible());
 
     await userEvent.type(within(dialog).getByLabelText("理由（任意）"), "定例延長");
     await userEvent.click(within(dialog).getByRole("button", { name: "スキップする" }));

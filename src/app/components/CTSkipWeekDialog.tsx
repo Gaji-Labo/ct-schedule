@@ -69,7 +69,7 @@ export const CTSkipWeekDialog = ({ date, onSkip }: Props) => {
         <form onSubmit={handleSubmit} className="grid gap-5">
           <DialogHeader>
             <DialogTitle>{toShortDate(date)} のCTをスキップ</DialogTitle>
-            <DialogDescription>この週のペアは翌週にずれます</DialogDescription>
+            <DialogDescription>この週のペアはお休みになります。翌週以降の組み合わせは変わりません</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
             <Label htmlFor={reasonId}>理由（任意）</Label>

@@ -110,17 +110,16 @@ export function generateCTSchedules(
     (firstMonday.getTime() - startDate.getTime()) / (7 * 24 * 60 * 60 * 1000),
   );
 
-  let roundPointer = 0;
+  // 祝日・手動スキップの週もラウンドを1つ使う（持ち越さずに飛ばす）。
+  // 週ごとのラウンドが基準日からの週数だけで決まるので、休みの週が過ぎて一覧から消えても組み合わせは入れ替わらない
+  return dateList.map((date, index) => {
+    const round = rounds[(weekOffset + index) % rounds.length];
 
-  // オフセット分ラウンドをずらす
-  return dateList.map((date) => {
-    // 祝日の処理
     if (isHolidayMonday(date, holidays)) {
       const holidayName = getHolidayName(date, holidays);
       return { date, round: null, isHoliday: true, holidayName };
     }
 
-    // 手動スキップの処理（祝日と同じく、ペアは翌週にずれる）
     const skip = findSkip(date, skips);
     if (skip) {
       return {
@@ -132,13 +131,6 @@ export function generateCTSchedules(
       };
     }
 
-    const roundIndex = (weekOffset + roundPointer) % rounds.length;
-    roundPointer++;
-
-    return {
-      date,
-      round: rounds[roundIndex],
-      isHoliday: false,
-    };
+    return { date, round, isHoliday: false };
   });
 }
