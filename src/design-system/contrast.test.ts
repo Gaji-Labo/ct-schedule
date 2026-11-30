@@ -31,6 +31,7 @@ const PAIRS: [string, string, number][] = [
   ["input", "muted", 3],
   ["highlight-current", "background", 3],
   ["ring", "background", 3],
+  ["invalid", "background", 4.5],
 ];
 
 /**

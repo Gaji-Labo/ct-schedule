@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Search } from "lucide-react";
 import { expect, userEvent } from "storybook/test";
 import { Button } from "./button";
-import { Input } from "./input";
+import { Input, InputErrorMessage } from "./input";
 import { Label } from "./label";
 
 /**
@@ -22,6 +22,7 @@ const meta = {
           "- 必ず `Label` を付ける（`grid gap-2` で縦に並べる）。placeholder をラベルの代わりにしない",
           "- 補足説明は入力欄の下に `text-sm text-muted-foreground` で置く",
           "- 幅は親要素に合わせて広がる（`w-full`）。幅を決めたいときは親側で指定する",
+          "- 入力エラーは `aria-invalid` を付けると枠が `invalid` の色になる。何がだめで、どう直せばいいかを `InputErrorMessage` で入力欄の下に書き、`aria-describedby` で結ぶ。色だけで伝えない",
           "",
           "**使い分け**: 決まった選択肢から選ぶ場合は `Select`、オン・オフは `Checkbox`。",
         ].join("\n"),
@@ -106,4 +107,22 @@ export const ShouldEnterText: Story = {
     });
     await expect(input).toHaveValue("佐藤");
   },
+};
+
+/** 入力エラー。枠の色と、下のエラー文で伝える */
+export const Invalid: Story = {
+  render: () => (
+    <div className="grid gap-2">
+      <Label htmlFor="invalid-reason">理由（任意）</Label>
+      <Input
+        id="invalid-reason"
+        defaultValue="あいうえおかきくけこさしすせそたちつてとな"
+        aria-invalid
+        aria-describedby="invalid-reason-error"
+      />
+      <InputErrorMessage id="invalid-reason-error">
+        理由は20文字以内で入力してください（21/20）
+      </InputErrorMessage>
+    </div>
+  ),
 };
