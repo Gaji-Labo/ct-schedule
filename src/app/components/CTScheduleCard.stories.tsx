@@ -48,6 +48,11 @@ export const CurrentWeek: Story = {
   args: { index: 0 },
 };
 
+/** ペアを2〜3列に並べたもの（縦に並べる一覧 CTScheduleList で使う）。幅いっぱいで見る */
+export const PairGrid: Story = {
+  args: { schedule: createSchedules(createMembers(20), 12).find((s) => !s.isHoliday) as CT, pairLayout: "grid" },
+};
+
 /** 祝日の週 */
 export const Holiday: Story = {
   args: {
