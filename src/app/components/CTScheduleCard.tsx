@@ -20,9 +20,14 @@ const CTScheduleItem = ({ user }: { user: User }) => (
 type Props = {
   schedule: CT;
   index: number;
+  /**
+   * ペアの並べ方。`stack` は縦に1列（横に送るカルーセル用）、
+   * `grid` は md から2列・xl から3列（カードを横幅いっぱいに縦に並べる一覧 CTScheduleList 用）
+   */
+  pairLayout?: "stack" | "grid";
 };
 
-export const CTScheduleCard = ({ schedule, index }: Props) => {
+export const CTScheduleCard = ({ schedule, index, pairLayout = "stack" }: Props) => {
   return (
     <div
       className={cn(
@@ -39,7 +44,12 @@ export const CTScheduleCard = ({ schedule, index }: Props) => {
           {schedule.holidayName}
         </Badge>
       )}
-      <div className="flex flex-col gap-2">
+      <div
+        className={cn(
+          "grid gap-2",
+          pairLayout === "grid" && "md:grid-cols-2 xl:grid-cols-3",
+        )}
+      >
         {schedule.round?.map((pair, pairIndex) => (
           <div
             key={pairIndex}
