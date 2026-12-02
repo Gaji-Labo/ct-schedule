@@ -41,8 +41,9 @@ Storybook を起動している間（`bun run storybook`、6006 番）は、`.mc
 
 MCP だけには頼らず、次はファイルで確かめる（MCP サーバーは「ソースから答えない」と指示するが、このリポジトリではこちらを優先する）。
 
+- **variant・size の使い分け**: 正本の Story の `parameters.docs.description` と、`argTypes` の説明は MCP に出ない（部品の説明に出るのは `meta` の上の JSDoc コメントだけ）。部品の Story ファイルを読む
 - **import 元**: 例の `from 'ct-schedule'` は実在しない。既存のコードに合わせる（例: `@/components/ui/button`）
-- **Props**: `Button` の `variant`・`size` のように、cva で作った Props は出ない。部品のファイルと Story の docs を読む
+- **Props**: `Button` の `variant`・`size` のように、cva で作った Props は出ない。部品のファイルを読む
 - Storybook が起動していないときは、`docs/design/rules.md` の表からファイルを読む
 
 ## Development Commands

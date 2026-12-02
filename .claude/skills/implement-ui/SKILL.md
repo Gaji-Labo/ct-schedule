@@ -17,7 +17,9 @@ description: 社内アプリの画面・コンポーネント・Story を実装�
 2. ルールの本文を読む。`src/design-system/foundations/` の MDX（Colors・Typography・Layout・Elevation・Introduction）と `src/design-system/tokens.ts` は全部。MDX の一覧表は `tokens.ts` から表示しているので、値と用途は `tokens.ts` で確かめる
 3. 使えそうな部品の Story と docs（`parameters.docs.description`）、ガイドライン（`src/design-system/guidelines/*.mdx`）を、`rules.md`「コンポーネント」の表から探して読む
    - Storybook が起動していれば、Storybook MCP の `docs-list` で部品を探し、`docs-show` で Story のコード・Props・ガイドラインをまとめて引いてよい。起動していなければファイルを読む
-   - MCP を使ったときも、import 元（既存のコード）と Props（部品のファイル）はファイルで確かめる。MCP の例の import と、cva の Props（`variant`・`size`）は正しくない・欠けている（CLAUDE.md「Storybook MCP」）
+   - MCP を使ったときも、次はファイルで確かめる（CLAUDE.md「Storybook MCP」）
+     - variant・size の使い分け: 部品の Story ファイルの `parameters.docs.description`。MCP には出ない
+     - import 元（既存のコード）と Props（部品のファイル）: MCP の例の import は正しくなく、cva の Props（`variant`・`size`）は欠けている
 4. 似た画面がすでにあれば、その画面の Story（`src/design-system/pages/`）と実装を読み、組み立て方をそろえる
 
 ### 画面の要件ファイルを確かめる（画面を作る・直すとき）

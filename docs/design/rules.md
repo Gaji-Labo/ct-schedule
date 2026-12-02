@@ -7,7 +7,7 @@
 ## 読み方
 
 - 下の「場所」はリポジトリ内のファイルと、Storybook のサイドバーでの名前を並べている。AI はファイルを、人は Storybook（`bun run storybook`）を開く
-- Storybook が起動していれば、AI は Storybook MCP（`docs-list`・`docs-show`）でも部品の Story のコード・Props・ガイドラインを引ける。足りないところと使い方は [CLAUDE.md](../../CLAUDE.md)「Storybook MCP」
+- Storybook が起動していれば、AI は Storybook MCP（`docs-list`・`docs-show`）でも部品の Story のコード・Props・ガイドラインを引ける。Story の docs（variant・size の使い分け）は出ないので、ファイルで読む。足りないところと使い方は [CLAUDE.md](../../CLAUDE.md)「Storybook MCP」
 - Foundations の MDX にある一覧表（色・文字・余白・角丸・階層など）は、`src/design-system/tokens.ts` のデータから表示している。値と用途を確かめるときは `tokens.ts` も読む
 - 判断の理由（静かな UI、部品の組み合わせで作る など）は [principles.md](./principles.md) にある
 
