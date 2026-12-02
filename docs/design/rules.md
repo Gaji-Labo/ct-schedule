@@ -7,6 +7,7 @@
 ## 読み方
 
 - 下の「場所」はリポジトリ内のファイルと、Storybook のサイドバーでの名前を並べている。AI はファイルを、人は Storybook（`bun run storybook`）を開く
+- Storybook が起動していれば、AI は Storybook MCP（`docs-list`・`docs-show`）でも部品の Story のコード・Props・ガイドラインを引ける。足りないところと使い方は [CLAUDE.md](../../CLAUDE.md)「Storybook MCP」
 - Foundations の MDX にある一覧表（色・文字・余白・角丸・階層など）は、`src/design-system/tokens.ts` のデータから表示している。値と用途を確かめるときは `tokens.ts` も読む
 - 判断の理由（静かな UI、部品の組み合わせで作る など）は [principles.md](./principles.md) にある
 
@@ -29,6 +30,19 @@ Semantic トークンだけを使う。パレット色・色の任意値は使�
 WCAG 2.2 AA。文字は 4.5:1、部品の境界と色だけで意味を伝えるものは 3:1。
 
 - 場所: `src/design-system/foundations/Colors.mdx`（Foundations/Colors）の「コントラスト」、`src/design-system/contrast.test.ts`
+
+## アクセシビリティ
+
+WCAG 2.2 AA。`bun run test:stories` で全 Story に axe を当て、違反があれば落とす。直すまで残す部品の違反は、決まった場所にまとめて止める。
+
+| 知りたいこと | 場所 |
+| --- | --- |
+| axe で見る基準（WCAG 2.2 AA のタグ）と、違反で落とす設定 | `.storybook/preview.tsx` の `parameters.a11y` |
+| 色のコントラスト | 上の「コントラスト」 |
+| 部品ごとの読み上げ・操作の注意（リンクの文言、`aria-current` など） | `src/design-system/guidelines/*.mdx`（Storybook: 各部品の「ガイドライン」） |
+| 直すまで残す部品の既知の違反と、Story での止め方 | `src/design-system/a11y-known.ts` |
+
+違反を見つけたときの直し方・止め方の手順は Skill `implement-ui`「5. 検証する」にある。
 
 ## レイアウト
 
