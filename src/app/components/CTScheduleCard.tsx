@@ -41,11 +41,7 @@ export const CTScheduleCard = ({ schedule, index }: Props) => {
           {schedule.holidayName}
         </Badge>
       )}
-      {/*
-        行をまたいで列の幅をそろえるため、一覧を5列の grid にし、各行は subgrid でその列を共有する。
-        列の幅は全行でいちばん長い内容に合うので、2人目のアイコンの位置が行ごとにずれず、
-        カードの幅もこれまでどおり中身で決まる（番号 / 1人目 / × / 2人目 / ハドル）
-      */}
+      {/* 番号 / 1人目 / × / 2人目 / ハドル の5列。各行は subgrid で列を共有し、2人目の位置を行ごとにそろえる */}
       <div
         className="grid gap-y-2"
         style={{ gridTemplateColumns: "repeat(5, auto)" }}
@@ -53,12 +49,8 @@ export const CTScheduleCard = ({ schedule, index }: Props) => {
         {schedule.round?.map((pair, pairIndex) => (
           <div
             key={pairIndex}
-            className={cn(
-              "col-span-5 grid grid-cols-subgrid items-center gap-x-2 p-3 rounded-md",
-              // 奇数行だけ面を付けて、組み合わせの区切りをわかりやすくする。
-              // お休みの週のカードは背景が muted と同じ明るさなので、奇数行は background にして差を残す
-              schedule.isHoliday ? "odd:bg-background" : "odd:bg-muted",
-            )}
+            // 奇数行だけ面を付けて、組み合わせの区切りをわかりやすくする
+            className="col-span-5 grid grid-cols-subgrid items-center gap-x-2 p-3 rounded-md odd:bg-muted"
           >
             <span className="text-right tabular-nums text-muted-foreground text-xs">
               {pairIndex + 1}
