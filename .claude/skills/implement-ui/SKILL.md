@@ -66,6 +66,7 @@ description: 社内アプリの画面・コンポーネント・Story を実装�
 - DB・Slack・サーバーアクションにつながる部品は Storybook で動かないので、**見た目が同じ代用品**を作り、コメントで「本物は ○○」と書く
   - 置き場所は、その画面の Story ファイルの中。2画面以上で同じ代用品が必要になったときだけ `src/design-system/mocks/` に切り出し、使う側の Story からはそこを import する
   - 代用品は本物と同じ部品・variant で組む（パレット色の直書きなど、本物に残っている既知の違反は写さない）
+  - ログイン状態で右端が変わるヘッダー（`Header`）を使う画面では、ログイン中の右端も代用品で出す（空にしない）。本物の `UserDropdown` と同じく `DropdownMenu` のトリガーに `UserAvatar` を置き、名前のラベルと項目（「編集」「ログアウト」）は押しても何もしないものにする。未ログインは `Button variant="outline"` の「Sign in with Slack」（本物は `SigninWithSlackButton`）
 - 画面間のリンクは `href="/?path=/story/<Story の ID>"` と `target="_top"` で Storybook 内を移動させる。ID は `title` を小文字にして `/` と空白を `-` に変え、`--default` を付けたもの。リンク先も今回 `drafts/` に作るなら `drafts-<アプリ名>-<画面名>--default`、すでに `pages/` にあるなら `apps-<アプリ名>-pages-<画面名>--default`（例: `apps-ctスケジュール-pages-メンバー一覧--default`）
 
 ### Drafts から Pages に移す
