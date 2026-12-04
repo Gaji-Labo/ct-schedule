@@ -20,7 +20,7 @@ const CTScheduleItem = ({ user }: { user: User }) => (
 type Props = {
   schedule: CT;
   index: number;
-  /** カードの下に置く操作（スキップする・取り消すなど）。ログイン中だけ渡す */
+  /** カードの下に置く操作（CTの中止・再開など）。ログイン中だけ渡す */
   action?: React.ReactNode;
 };
 

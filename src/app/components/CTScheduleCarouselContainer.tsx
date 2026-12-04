@@ -25,10 +25,10 @@ const CTSkipControl = ({ schedule }: { schedule: CT }) => {
       setIsCanceling(true);
       try {
         await removeSkip(skipDate);
-        toast.success("スキップを取り消しました");
+        toast.success(`${toShortDate(schedule.date)} のCTを再開しました`);
         router.refresh();
       } catch (error) {
-        toast.error("スキップの取り消しに失敗しました");
+        toast.error("再開できませんでした");
         console.error(error);
       } finally {
         setIsCanceling(false);
@@ -38,7 +38,7 @@ const CTSkipControl = ({ schedule }: { schedule: CT }) => {
     return (
       <Button variant="outline" size="sm" onClick={handleCancel} disabled={isCanceling}>
         {isCanceling && <Spinner />}
-        スキップを取り消す
+        この週のCTを再開
       </Button>
     );
   }
@@ -46,10 +46,10 @@ const CTSkipControl = ({ schedule }: { schedule: CT }) => {
   const handleSkip = async (reason: string) => {
     try {
       await addSkip(skipDate, reason);
-      toast.success(`${toShortDate(schedule.date)} のCTをスキップしました`);
+      toast.success(`${toShortDate(schedule.date)} のCTを中止しました`);
       router.refresh();
     } catch (error) {
-      toast.error("スキップに失敗しました");
+      toast.error("中止できませんでした");
       console.error(error);
       throw error;
     }

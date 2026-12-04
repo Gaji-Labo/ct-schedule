@@ -29,7 +29,7 @@ const meta = {
           "- 手動でスキップした週: 祝日の週と同じ見た目で、祝日名の代わりに理由（空なら「CTなし」）を出す",
           "",
           "**操作（`action`）**",
-          "- ログイン中だけ、カードの下に操作を渡す。本物は `CTScheduleCarouselContainer` が、祝日でない週に「この週をスキップ」（`CTSkipWeekDialog`）か「スキップを取り消す」を渡す",
+          "- ログイン中だけ、カードの下に操作を渡す。本物は `CTScheduleCarouselContainer` が、祝日でない週に「この週のCTを中止」（`CTSkipWeekDialog`）か「この週のCTを再開」を渡す",
           "- 操作はカードの下端にそろえる（カルーセルの中でカードの高さがそろうため）",
           "",
           `※ 現状はパレット色（gray-*）の直書きが残っている（[eslint.config.mjs](${repoUrl("eslint.config.mjs")}) の既知の違反リスト）。`,
@@ -116,21 +116,21 @@ export const SkippedWithoutReason: Story = {
   args: { schedule: { ...skippedWeek, skipReason: undefined } },
 };
 
-/** ログイン中の通常の週。下に「この週をスキップ」が出る（Storybook では保存しない） */
+/** ログイン中の通常の週。下に「この週のCTを中止」が出る（Storybook では保存しない） */
 export const WithSkipAction: Story = {
   args: {
     action: <CTSkipWeekDialog date={regularWeek.date} onSkip={async () => {}} />,
   },
 };
 
-/** ログイン中のスキップした週。下に「スキップを取り消す」が出る */
+/** ログイン中のスキップした週。下に「この週のCTを再開」が出る */
 export const SkippedWithCancelAction: Story = {
   args: {
     schedule: skippedWeek,
     // 本物は CTScheduleCarouselContainer の中のボタン（サーバーアクション removeSkip を呼ぶ）
     action: (
       <Button variant="outline" size="sm">
-        スキップを取り消す
+        この週のCTを再開
       </Button>
     ),
   },

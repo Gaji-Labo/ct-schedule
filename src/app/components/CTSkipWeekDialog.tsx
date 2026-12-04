@@ -20,7 +20,7 @@ import { useId, useState } from "react";
 type Props = {
   /** 週の日付（例: "2026/12/7(月)"） */
   date: string;
-  /** 「スキップする」を押したときに呼ぶ。失敗したら throw する（ダイアログは開いたまま） */
+  /** 「中止する」を押したときに呼ぶ。失敗したら throw する（ダイアログは開いたまま） */
   onSkip: (reason: string) => Promise<void>;
 };
 
@@ -28,7 +28,7 @@ type Props = {
 export const toShortDate = (date: string) => date.replace(/^\d{4}\//, "");
 
 /**
- * 「この週をスキップ」ボタンと、理由を入れるダイアログ。
+ * 「この週のCTを中止」ボタンと、理由を入れるダイアログ。
  * 本物の保存は CTSkipControl が onSkip で渡す（サーバーアクション addSkip）。
  */
 export const CTSkipWeekDialog = ({ date, onSkip }: Props) => {
@@ -62,17 +62,17 @@ export const CTSkipWeekDialog = ({ date, onSkip }: Props) => {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          この週をスキップ
+          この週のCTを中止
         </Button>
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={handleSubmit} className="grid gap-5">
           <DialogHeader>
-            <DialogTitle>{toShortDate(date)} のCTをスキップ</DialogTitle>
-            <DialogDescription>この週のペアはお休みになります。翌週以降の組み合わせは変わりません</DialogDescription>
+            <DialogTitle>{toShortDate(date)} のCTを中止しますか？</DialogTitle>
+            <DialogDescription>全員のCTがなくなり、Slack 通知も送られません。翌週以降の組み合わせは変わりません</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            <Label htmlFor={reasonId}>理由（任意）</Label>
+            <Label htmlFor={reasonId}>中止の理由（任意）</Label>
             <Input
               id={reasonId}
               value={reason}
@@ -93,7 +93,7 @@ export const CTSkipWeekDialog = ({ date, onSkip }: Props) => {
             </DialogClose>
             <Button type="submit" disabled={isSubmitting || isReasonTooLong}>
               {isSubmitting && <Spinner />}
-              スキップする
+              中止する
             </Button>
           </DialogFooter>
         </form>

@@ -10,12 +10,12 @@ const meta = {
     docs: {
       description: {
         component: [
-          "週カードの下に置く「この週をスキップ」ボタンと、理由を入れるダイアログ。ログイン中だけ出す。",
+          "週カードの下に置く「この週のCTを中止」ボタンと、理由を入れるダイアログ。ログイン中だけ出す。",
           "",
           "- 理由は任意（20文字まで）。入れた理由はカードに祝日名と同じように出る。空なら「CTなし」",
-          "- 20文字を超えても入力はできる。超えた時点で入力欄をエラーの状態（`aria-invalid` と `InputErrorMessage`）にし、「スキップする」を押せなくする。前後の空白は数えない",
-          "- スキップした週のペアはお休みになり、翌週以降の組み合わせは変わらない（ダイアログの説明に書く）",
-          "- もう一度「スキップを取り消す」で戻せるので、取り消せない操作ではない。実行ボタンは `default`",
+          "- 20文字を超えても入力はできる。超えた時点で入力欄をエラーの状態（`aria-invalid` と `InputErrorMessage`）にし、「中止する」を押せなくする。前後の空白は数えない",
+          "- 中止した週は全員のCTがなくなり、Slack 通知も送らない。翌週以降の組み合わせは変わらない（ダイアログの説明に書く）。個人の「お休み」（奇数のときに余った人）と紛れないよう、操作の文言は「スキップ」「お休み」ではなく「中止」「再開」にする",
+          "- もう一度「この週のCTを再開」で戻せるので、取り消せない操作ではない。実行ボタンは `default`",
           "- 保存は `onSkip` で渡す（本物は `CTScheduleCarouselContainer` がサーバーアクション `addSkip` を呼び、toast を出す）。失敗したら `onSkip` が throw し、ダイアログは入力を残したまま開いておく",
         ].join("\n"),
       },
@@ -34,18 +34,18 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const ShouldSkipWithReason: Story = {
-  name: "理由を入れてスキップするとダイアログが閉じる",
+  name: "理由を入れて中止するとダイアログが閉じる",
   tags: ["!dev", "!autodocs"],
   play: async ({ args, canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "この週をスキップ" }));
+    await userEvent.click(canvas.getByRole("button", { name: "この週のCTを中止" }));
 
     const body = within(canvasElement.ownerDocument.body);
-    const dialog = await body.findByRole("dialog", { name: "12/7(月) のCTをスキップ" });
+    const dialog = await body.findByRole("dialog", { name: "12/7(月) のCTを中止しますか？" });
     // 開くアニメーションが終わるまで待つ
-    await waitFor(() => expect(within(dialog).getByText("この週のペアはお休みになります。翌週以降の組み合わせは変わりません")).toBeVisible());
+    await waitFor(() => expect(within(dialog).getByText("全員のCTがなくなり、Slack 通知も送られません。翌週以降の組み合わせは変わりません")).toBeVisible());
 
-    await userEvent.type(within(dialog).getByLabelText("理由（任意）"), "定例延長");
-    await userEvent.click(within(dialog).getByRole("button", { name: "スキップする" }));
+    await userEvent.type(within(dialog).getByLabelText("中止の理由（任意）"), "定例延長");
+    await userEvent.click(within(dialog).getByRole("button", { name: "中止する" }));
 
     await expect(args.onSkip).toHaveBeenCalledWith("定例延長");
     await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
@@ -56,12 +56,12 @@ export const ShouldShowErrorOver20Chars: Story = {
   name: "理由が20文字を超えるとエラーが出て、スキップできない",
   tags: ["!dev", "!autodocs"],
   play: async ({ args, canvas, canvasElement, step }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "この週をスキップ" }));
+    await userEvent.click(canvas.getByRole("button", { name: "この週のCTを中止" }));
 
     const body = within(canvasElement.ownerDocument.body);
     const dialog = await body.findByRole("dialog");
-    const input = within(dialog).getByLabelText("理由（任意）");
-    const submit = within(dialog).getByRole("button", { name: "スキップする" });
+    const input = within(dialog).getByLabelText("中止の理由（任意）");
+    const submit = within(dialog).getByRole("button", { name: "中止する" });
 
     await step("20文字まではエラーが出ない", async () => {
       await userEvent.type(input, "a".repeat(20));
@@ -89,12 +89,12 @@ export const ShouldShowErrorOver20Chars: Story = {
   },
 };
 
-/** 理由が20文字を超えたとき。枠が invalid の色になり、エラー文が出て「スキップする」が押せない */
+/** 理由が20文字を超えたとき。枠が invalid の色になり、エラー文が出て「中止する」が押せない */
 export const ReasonTooLong: Story = {
   play: async ({ canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "この週をスキップ" }));
+    await userEvent.click(canvas.getByRole("button", { name: "この週のCTを中止" }));
     const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("理由（任意）"), "あ".repeat(21));
+    await userEvent.type(within(dialog).getByLabelText("中止の理由（任意）"), "あ".repeat(21));
   },
 };
 
@@ -107,15 +107,15 @@ export const ShouldStayOpenOnError: Story = {
     }),
   },
   play: async ({ args, canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "この週をスキップ" }));
+    await userEvent.click(canvas.getByRole("button", { name: "この週のCTを中止" }));
 
     const body = within(canvasElement.ownerDocument.body);
     const dialog = await body.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("理由（任意）"), "定例延長");
-    await userEvent.click(within(dialog).getByRole("button", { name: "スキップする" }));
+    await userEvent.type(within(dialog).getByLabelText("中止の理由（任意）"), "定例延長");
+    await userEvent.click(within(dialog).getByRole("button", { name: "中止する" }));
 
     await expect(args.onSkip).toHaveBeenCalled();
     await expect(body.getByRole("dialog")).toBeInTheDocument();
-    await expect(within(dialog).getByLabelText("理由（任意）")).toHaveValue("定例延長");
+    await expect(within(dialog).getByLabelText("中止の理由（任意）")).toHaveValue("定例延長");
   },
 };
