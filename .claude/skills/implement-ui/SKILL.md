@@ -106,6 +106,14 @@ description: 社内アプリの画面・コンポーネント・Story を実装�
 bun run verify:ui   # lint（design-system/* ルール）→ test → Story のテスト（play 関数・a11y チェック）→ Storybook ビルド（MDX のドキュメントも含む）
 ```
 
+検証の前に、動かすための準備をする。新しく作った worktree や、ブラウザの版が変わった直後は、準備が足りずに Story のテストが起動しないことが多い。
+
+| 起きること | すること |
+| --- | --- |
+| worktree に `node_modules` がない、または古い | 検証の前に `bun install --frozen-lockfile` を実行する（親の checkout の `node_modules` は古いことがある） |
+| `bun run test:stories` が「Executable doesn't exist」などでブラウザを見つけられない | `bunx playwright install chromium` を実行してからやり直す |
+| ブラウザを入れられない（ダウンロードが許されていない、入れても起動しない） | 別のブラウザを指す一時的な設定を作って回さない。report.json の `verification` で `bun run test:stories` を `result: "unchecked"` にし、最終報告で人に `bunx playwright install chromium` の実行を頼む |
+
 - 新規・変更したコードは **lint のエラー0件・警告0件**
 - `eslint.config.mjs` の「既知の違反」リストに入っているファイルは警告扱いになっている。置き換えたらリストから外してエラー扱いに戻す
 - Story のテスト（`bun run test:stories`、@storybook/addon-vitest）は、全 Story を描画して play 関数を動かし、axe（WCAG 2.2 AA）を当てる。違反は Story・規則・要素のセレクタ・理由（コントラスト比など）つきで出る。1つのファイルだけなら `bun run test:stories <Story のファイル>` で回せる
