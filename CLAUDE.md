@@ -94,6 +94,8 @@ wrangler.jsonc                  # Storybook の静的ビルドを Cloudflare Wor
 │   └── share.ts / share-lib.ts # bun run report:share。レポートと確認の結果 (review.json) を implement-ui-reports/ に書いて main に push する
 ├── screen-brief/               # Skill screen-brief (/screen-brief): 画面を作る前に要件を聞き取り、docs/design/apps/<アプリ名>/screens/ に書く (試作)
 ├── reflect-decisions/          # Skill reflect-decisions (/reflect-decisions): 確認で決めたことを、承認を取ってから要件ファイル・アプリの md・ルール資料に書き足す (試作)
+├── improve-harness/            # Skill improve-harness (/improve-harness): たまったレポートを突き合わせ、繰り返し出ている指摘をルール・手順に戻すドラフト PR を作る (試作)
+│   └── run.sh                  # 手元の Mac で週 1 回この Skill を起動する (launchd から呼ぶ)。専用の worktree を origin/main に合わせて動かす
 └── worktree/                   # git worktree の操作
 implement-ui-reports/           # 共有リポジトリ Gaji-Labo/implement-ui-reports の clone (git 管理外)。report:share / report:pull が作る
 ```
