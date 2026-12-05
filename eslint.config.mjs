@@ -45,12 +45,19 @@ export default [
     rules: {
       "design-system/no-palette-color": "error",
       "design-system/no-arbitrary-value": "error",
+      "design-system/no-surface-shadow": "error",
+      "design-system/no-tight-typography": "error",
+      "design-system/no-dialog-content-width": "error",
+      "design-system/no-raw-form-element": "error",
     },
   },
   {
-    // shadcn/ui の生成コードは配置計算などで任意値を使うため対象外
+    // shadcn/ui の生成コードは配置計算などで任意値を使い、共通部品そのものとして生タグをスタイリングするため対象外
     files: ["src/app/components/ui/**"],
-    rules: { "design-system/no-arbitrary-value": "off" },
+    rules: {
+      "design-system/no-arbitrary-value": "off",
+      "design-system/no-raw-form-element": "off",
+    },
   },
   {
     // 既知の違反 (デザインシステム導入前のコード)。置き換えたらこのリストから外す
@@ -66,5 +73,11 @@ export default [
       "src/app/components/CTScheduleCard.tsx",
     ],
     rules: { "design-system/no-arbitrary-value": "warn" },
+  },
+  {
+    files: [
+      "src/app/components/SigninWithSlackButton.tsx",
+    ],
+    rules: { "design-system/no-raw-form-element": "warn" },
   },
 ];
