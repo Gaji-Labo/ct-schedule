@@ -20,23 +20,36 @@ const CTScheduleItem = ({ user }: { user: User }) => (
 type Props = {
   schedule: CT;
   index: number;
+  /** カードの下に置く操作（CTの中止・再開など）。ログイン中だけ渡す */
+  action?: React.ReactNode;
 };
 
-export const CTScheduleCard = ({ schedule, index }: Props) => {
+/** 祝日・手動スキップの週に、組み合わせの代わりに出す文言 */
+const getNoCTLabel = (schedule: CT): string | undefined => {
+  if (schedule.isHoliday) return schedule.holidayName;
+  if (schedule.isSkipped) return schedule.skipReason ?? "CTなし";
+  return undefined;
+};
+
+export const CTScheduleCard = ({ schedule, index, action }: Props) => {
+  const isNoCTWeek = schedule.isHoliday || schedule.isSkipped;
+
   return (
     <div
       className={cn(
         "border rounded-lg p-4 flex-shrink-0 min-w-[300px]",
+        // 操作 (action) をカードの下端にそろえる
+        "flex flex-col",
         index === 0 && "border-2 border-highlight-current",
-        schedule.isHoliday && "bg-gray-100",
+        isNoCTWeek && "bg-gray-100",
       )}
     >
       <h2 className="text-lg font-semibold leading-snug mb-4 text-center">
         <time dateTime={schedule.date}>{schedule.date}</time>
       </h2>
-      {schedule.isHoliday && (
+      {isNoCTWeek && (
         <Badge className="grid text-center bg-gray-400 rounded-full hover:bg-gray-400">
-          {schedule.holidayName}
+          {getNoCTLabel(schedule)}
         </Badge>
       )}
       <div className="flex flex-col gap-2">
@@ -75,6 +88,7 @@ export const CTScheduleCard = ({ schedule, index }: Props) => {
           </div>
         ))}
       </div>
+      {action && <div className="mt-auto flex justify-center pt-4">{action}</div>}
     </div>
   );
 };

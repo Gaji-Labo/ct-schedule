@@ -1,32 +1,57 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { CTScheduleCarousel } from "@/components/CTScheduleCarousel";
+import { CTSkipWeekDialog } from "@/components/CTSkipWeekDialog";
 import { PageHeader, PageLayout, PageSection } from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
 import { ctScheduleCarouselKnown } from "@/src/design-system/a11y-known";
-import { createMembers, createSchedules } from "@/src/design-system/mocks/ct";
+import { createMembers, createSchedules, createSkip } from "@/src/design-system/mocks/ct";
+import type { CT } from "@/src/utils/member";
+import type { Skip } from "@/src/utils/skip";
+
+/**
+ * スキップの操作の代用品。見た目とダイアログは本物 (CTScheduleCarouselContainer の CTSkipControl) と同じで、
+ * 押してもデータは変わらない（ダイアログが閉じるだけ）。
+ */
+const SkipControl = ({ schedule }: { schedule: CT }) => {
+  if (schedule.isHoliday) return null;
+  if (schedule.isSkipped) {
+    // 本物はサーバーアクション removeSkip を呼ぶ
+    return (
+      <Button variant="outline" size="sm">
+        この週のCTを再開
+      </Button>
+    );
+  }
+  // 本物は onSkip でサーバーアクション addSkip を呼ぶ
+  return <CTSkipWeekDialog date={schedule.date} onSkip={async () => {}} />;
+};
 
 type PageProps = {
   /** 参加者の人数 */
   participants: number;
   /** 表示する週数（本番は5年分。Storybook では軽くするため絞る） */
   weeks: number;
+  /** ログイン中なら各カードの下にスキップの操作が出る（アプリと同じ条件） */
+  signedIn: boolean;
+  /** 手動でスキップした週 */
+  skips: Skip[];
 };
 
 /**
  * トップページ（src/app/page.tsx）の見た目を、モックデータで再現したもの。
- * page.tsx はサーバー側で DB・Slack に接続するため、そのままは Storybook で動かせない。
- * カード (CTScheduleCard) と組み合わせのロジックは本物を使い、ヘッダーのログインボタンだけ見た目の代用品にしている。
+ * カード (CTScheduleCard) と組み合わせのロジックは本物を使い、
+ * ログインボタンとスキップの操作だけ代用品にしている（本物はサーバーアクションで DB に接続するため）。
  */
-const CTSchedulePage = ({ participants, weeks }: PageProps) => {
+const CTSchedulePage = ({ participants, weeks, signedIn, skips }: PageProps) => {
   const members = createMembers(participants);
-  const schedules = createSchedules(members, weeks);
+  const schedules = createSchedules(members, weeks, skips);
 
   return (
     <PageLayout>
       <PageHeader
         title="CT組み合わせ表"
-        // 本物は SigninWithSlackButton (サーバーアクション)
-        actions={<Button variant="outline">Sign in with Slack</Button>}
+        // 本物は SigninWithSlackButton / UserDropdown
+        actions={signedIn ? null : <Button variant="outline">Sign in with Slack</Button>}
       />
       <PageSection>
         {/* 人数は「参加者」の数。リンク先は社員全員なので、数字とリンクを分ける */}
@@ -42,7 +67,11 @@ const CTSchedulePage = ({ participants, weeks }: PageProps) => {
             メンバー一覧を見る
           </a>
         </div>
-        <CTScheduleCarousel schedules={schedules} />
+        <CTScheduleCarousel
+          schedules={schedules}
+          // 本物は CTScheduleCarouselContainer (ログイン中だけ CTSkipControl を渡す)
+          renderAction={signedIn ? (schedule) => <SkipControl schedule={schedule} /> : undefined}
+        />
       </PageSection>
     </PageLayout>
   );
@@ -57,8 +86,11 @@ const meta = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
+        component: [
           "本番（https://ct-schedule.vercel.app/）のトップページをモックデータで再現した画面。デザインシステムの変更が画面全体にどう効くかをここで確認する。",
+          "ログイン中は、祝日でない週のカードの下に「この週のCTを中止」（スキップ済みなら「この週のCTを再開」）が出る。",
+          "中止した週は祝日の週と同じ見た目で、理由（空なら「CTなし」）を出す。全員のCTがなくなり、翌週以降の組み合わせは変わらない。",
+        ].join("\n"),
       },
     },
   },
@@ -69,23 +101,35 @@ const meta = {
   args: {
     participants: 20,
     weeks: 12,
+    signedIn: true,
+    skips: [createSkip(1, "定例延長")],
   },
 } satisfies Meta<typeof CTSchedulePage>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 本番と同じ 20 人 */
+/** ログイン中・本番と同じ 20 人。2週目をスキップしている（理由「定例延長」）。各カードの下にスキップの操作がある */
 export const Default: Story = {};
+
+/** ログインしていない状態。スキップの表示だけが出て、操作は出ない */
+export const SignedOut: Story = {
+  args: { signedIn: false },
+};
+
+/** 理由を入れずにスキップした週（「CTなし」を出す） */
+export const SkippedWithoutReason: Story = {
+  args: { skips: [createSkip(1)] },
+};
+
+/** スキップしている週が無い */
+export const NoSkips: Story = {
+  args: { skips: [] },
+};
 
 /** 参加人数が奇数（毎週1人がお休み） */
 export const OddParticipants: Story = {
   args: { participants: 19 },
-};
-
-/** 少人数 */
-export const FewParticipants: Story = {
-  args: { participants: 3 },
 };
 
 /** 参加者が1人以下（組み合わせが作れない） */

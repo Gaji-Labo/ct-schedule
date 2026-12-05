@@ -78,6 +78,11 @@ export const semanticColors: ColorTokenGroup[] = [
       },
       { name: "success", tailwind: "bg-success", usage: "成功・有効状態 (有効を示すインジケーターなど)" },
       { name: "success-foreground", tailwind: "text-success-foreground", usage: "success 上のテキスト" },
+      {
+        name: "invalid",
+        tailwind: "border-invalid text-invalid",
+        usage: "入力エラー。Input の aria-invalid の枠と、InputErrorMessage の文字に部品の中で使う。文字に使うので背景と 4.5:1 以上",
+      },
     ],
   },
   {

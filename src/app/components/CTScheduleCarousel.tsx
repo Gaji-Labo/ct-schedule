@@ -8,10 +8,12 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import type { Schedule } from "@/src/utils/member";
+import type { CT, Schedule } from "@/src/utils/member";
 
 type Props = {
   schedules: Schedule;
+  /** 各カードの下に置く操作。ログイン中だけ渡す（本物は CTScheduleCarouselContainer が CTSkipControl を渡す） */
+  renderAction?: (schedule: CT) => React.ReactNode;
 };
 
 /**
@@ -20,12 +22,16 @@ type Props = {
  * 端まで進んだら「次の週」ボタンは消える。
  * ボタンはカードの上下中央、カードが見切れる左右の端に、ボタンの中心が来るように置く。
  */
-export const CTScheduleCarousel = ({ schedules }: Props) => (
+export const CTScheduleCarousel = ({ schedules, renderAction }: Props) => (
   <Carousel opts={{ align: "start" }} aria-label="CTの組み合わせ（週ごと）">
     <CarouselContent>
       {schedules.map((schedule, index) => (
         <CarouselItem key={schedule.date} className="flex basis-auto">
-          <CTScheduleCard schedule={schedule} index={index} />
+          <CTScheduleCard
+            schedule={schedule}
+            index={index}
+            action={renderAction?.(schedule)}
+          />
         </CarouselItem>
       ))}
     </CarouselContent>
