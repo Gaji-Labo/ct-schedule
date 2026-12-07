@@ -2,6 +2,7 @@
 # Skill improve-harness を手元で定期実行するための起動スクリプト（launchd から週 1 回呼ぶ）。
 # 手動実行: zsh .claude/skills/improve-harness/run.sh [--force]
 #   --force: 同じ日の 2 回目の起動を止めるガードを無視する
+#   IMPROVE_HARNESS_REF=origin/<ブランチ>: main に入る前の Skill を試すとき、worktree を合わせる先を変える
 #
 # ふだんの作業ツリーには触らない。このリポジトリの隣に専用の worktree
 # （<リポジトリ名>-improve-harness）を作り、origin/main の内容でそこから Claude を動かす。
@@ -15,6 +16,7 @@ REPO="${0:A:h:h:h:h}"
 WORK="${REPO:h}/${REPO:t}-improve-harness"
 REPORTS="${REPO:h}/implement-ui-reports"
 MODEL="${IMPROVE_HARNESS_MODEL:-claude-opus-5-5}"
+REF="${IMPROVE_HARNESS_REF:-origin/main}"
 LOG_DIR="$HOME/Library/Logs/improve-harness"
 TODAY="$(date +%Y-%m-%d)"
 LOG_FILE="$LOG_DIR/$TODAY.log"
@@ -29,26 +31,26 @@ if [[ "${1:-}" != "--force" && -f "$MARKER" && "$(cat "$MARKER")" == "$TODAY" ]]
   exit 0
 fi
 
-log "improve-harness start (repo=$REPO)"
+log "improve-harness start (repo=$REPO, ref=$REF)"
 
-if ! git -C "$REPO" fetch --quiet origin main >> "$LOG_FILE" 2>&1; then
-  log "stop: origin/main を取ってこられなかった"
+if ! git -C "$REPO" fetch --quiet origin >> "$LOG_FILE" 2>&1; then
+  log "stop: origin を取ってこられなかった"
   exit 1
 fi
 
-# 専用の worktree を origin/main に合わせる。前回の変更が残っていたら、消さずに止まる
+# 専用の worktree を $REF（ふつうは origin/main）に合わせる。前回の変更が残っていたら、消さずに止まる
 if [[ -d "$WORK" ]]; then
   if [[ -n "$(git -C "$WORK" status --porcelain)" ]]; then
     log "stop: $WORK にコミットしていない変更が残っている。中を確かめてから実行し直す"
     exit 1
   fi
-  git -C "$WORK" checkout --quiet --detach origin/main >> "$LOG_FILE" 2>&1 || { log "stop: worktree を origin/main に合わせられなかった"; exit 1; }
+  git -C "$WORK" checkout --quiet --detach "$REF" >> "$LOG_FILE" 2>&1 || { log "stop: worktree を $REF に合わせられなかった"; exit 1; }
 else
-  git -C "$REPO" worktree add --quiet --detach "$WORK" origin/main >> "$LOG_FILE" 2>&1 || { log "stop: worktree を作れなかった"; exit 1; }
+  git -C "$REPO" worktree add --quiet --detach "$WORK" "$REF" >> "$LOG_FILE" 2>&1 || { log "stop: worktree を作れなかった"; exit 1; }
 fi
 
 if [[ ! -f "$WORK/.claude/skills/improve-harness/SKILL.md" ]]; then
-  log "stop: origin/main に Skill improve-harness がまだない"
+  log "stop: $REF に Skill improve-harness がない"
   exit 1
 fi
 
