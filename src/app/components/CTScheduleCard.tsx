@@ -1,6 +1,6 @@
 import { User } from "@/app/actions";
 import { UserAvatar } from "@/components/UserAvatar";
-import { Badge } from "@/components/ui/badge";
+import { CTStatusLabel } from "@/components/CTStatusLabel";
 import {
   Tooltip,
   TooltipContent,
@@ -48,9 +48,10 @@ export const CTScheduleCard = ({ schedule, index, action }: Props) => {
         <time dateTime={schedule.date}>{schedule.date}</time>
       </h2>
       {isNoCTWeek && (
-        <Badge className="grid text-center bg-gray-400 rounded-full hover:bg-gray-400">
-          {getNoCTLabel(schedule)}
-        </Badge>
+        // grid の子にして、ラベルをカードの幅いっぱいに広げる
+        <div className="grid">
+          <CTStatusLabel>{getNoCTLabel(schedule)}</CTStatusLabel>
+        </div>
       )}
       <div className="flex flex-col gap-2">
         {schedule.round?.map((pair, pairIndex) => (
@@ -81,9 +82,7 @@ export const CTScheduleCard = ({ schedule, index, action }: Props) => {
                 )}
               </>
             ) : (
-              <Badge className="bg-gray-400 rounded-full hover:bg-gray-400">
-                お休み
-              </Badge>
+              <CTStatusLabel>お休み</CTStatusLabel>
             )}
           </div>
         ))}

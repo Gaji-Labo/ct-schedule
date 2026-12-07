@@ -17,10 +17,18 @@ export const destructiveButtonKnown: A11yRules = [
   { id: "color-contrast", selector: "*:not(.bg-destructive)" },
 ];
 
+/** CTStatusLabel（お休み・祝日名のラベル）。使う Story: CTStatusLabel */
+export const ctStatusLabelKnown: A11yRules = [
+  // トークン status-rest の地 (neutral-400) に status-rest-foreground (白) で 2.5:1（contrast.test.ts の KNOWN）。
+  // トークンの値を直したら消す（値を変えるかは人が決める）
+  { id: "color-contrast", enabled: false },
+];
+
 /** CTScheduleCard。使う Story: CTScheduleCard, CTScheduleCarousel, CT組み合わせ表 */
 export const ctScheduleCardKnown: A11yRules = [
-  // パレット色の直書き（eslint.config.mjs の既知の違反）。お休み・祝日名のラベル (bg-gray-400 に白) と日付 (text-gray-400) が 2.4:1。
-  // トークン (status-holiday / status-rest) に置き換えたら消す
+  // お休み・祝日名のラベル（CTStatusLabel。上の ctStatusLabelKnown と同じ理由）と、
+  // パレット色の直書きが残る番号・× (text-gray-400) が基準を割る（eslint.config.mjs の既知の違反）。
+  // ラベルのトークンを直し、番号・× をトークンに置き換えたら消す
   { id: "color-contrast", enabled: false },
   // ハドルのリンクがアイコンだけで、読み上げる名前が無い。aria-label（「○○ とハドルを開始」など）を付けたら消す
   { id: "link-name", enabled: false },
