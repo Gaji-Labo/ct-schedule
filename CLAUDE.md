@@ -18,7 +18,7 @@ Gaji-Labo の社内アプリ向けデザインシステム。トークン・コ�
 
 ## UI Implementation
 
-**UI（画面・コンポーネント・スタイル）を実装・変更する前に、`docs/design/` の該当ファイルと、そこからリンクされている Storybook のドキュメント（`src/design-system/` の MDX・各部品の Story）を読むこと。** 色・余白・文字・部品のルールの本文は Storybook 側にあり、`docs/design/rules.md` はその索引。
+**UI（画面・コンポーネント・スタイル）を実装・変更する前に、`docs/design/` の該当ファイルと、そこからリンクされている Storybook のドキュメント（`src/design-system/` の MDX・各部品の Story）を読むこと。** 常に守る土台のルールは AGENTS.md「土台のルール」にある。ルールの本文は Storybook 側にあり、`docs/design/rules.md` はその索引。
 
 画面を作る・直す依頼は、Skill の名前がなくても Skill `implement-ui` の手順から始める。要件の聞き取り（`screen-brief`）と、決めたことの書き戻し（`reflect-decisions`）は `implement-ui` の中から呼ぶ。
 
