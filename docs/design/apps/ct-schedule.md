@@ -55,7 +55,7 @@ CT スケジュール固有の目的・画面・利用シーン・原則。社�
 | 「お休み」「祝日名」ラベル | `bg-status-rest text-status-rest-foreground` |
 | 今週の強調枠 | `border-highlight-current` |
 
-「お休み」「祝日名」ラベルは `rounded-full` で使う。現状は Badge に対応する variant が無く、`CTScheduleCard` で className を上書きしている（既知の違反）。直すときは、CT 用の部品を `src/app/components/` に作り、その中で `status-rest` を使う。Badge には variant を足さない（`status-*` は CT 専用の色で、汎用の部品には入れない。`src/design-system/tokens.ts` のとおり）。
+「お休み」「祝日名」ラベルは `CTStatusLabel` を使う。Badge には variant を足さない（`status-*` は CT 専用の Semantic トークンで、汎用の部品には入れない。`src/design-system/tokens.ts` のとおり）。
 
 ## このアプリ固有の部品
 
@@ -64,6 +64,7 @@ CT スケジュール固有の目的・画面・利用シーン・原則。社�
 | やりたいこと | 使うもの |
 | --- | --- |
 | CT の週カードを横に送って見せる | `CTScheduleCarousel`（初期表示は「次の週」だけ、進めると「前の週」が出る）。1枚は `CTScheduleCard` |
+| 「お休み」・祝日名・スキップの理由のラベル | `CTStatusLabel`（`status-rest` の丸いラベル。幅いっぱいにするときは使う側で grid の子にする） |
 | メンバー一覧の1行 | `MemberListItem`（アバター・名前・参加状態。右端の操作は `action` で渡す） |
 | メンバー一覧の「参加」「不参加」のまとまり | `MemberGroup`（見出しに人数、0人のときの文言、`MemberListItem` を区切り線つきで並べる） |
 
