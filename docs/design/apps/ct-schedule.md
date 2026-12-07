@@ -55,7 +55,7 @@ CT スケジュール固有の目的・画面・利用シーン・原則。社�
 | 「お休み」「祝日名」ラベル | `bg-status-rest text-status-rest-foreground` |
 | 今週の強調枠 | `border-highlight-current` |
 
-「お休み」「祝日名」ラベルは `rounded-full` で使う。現状は Badge に対応する variant が無く、`CTScheduleCard` で className を上書きしている（既知の違反）。直すときは Badge に variant を追加してから使う。
+「お休み」「祝日名」ラベルは `rounded-full` で使う。現状は Badge に対応する variant が無く、`CTScheduleCard` で className を上書きしている（既知の違反）。直すときは、CT 用の部品を `src/app/components/` に作り、その中で `status-rest` を使う。Badge には variant を足さない（`status-*` は CT 専用の色で、汎用の部品には入れない。`src/design-system/tokens.ts` のとおり）。
 
 ## このアプリ固有の部品
 
