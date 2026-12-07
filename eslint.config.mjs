@@ -13,6 +13,8 @@ export default [
       "dist/**",
       "build/**",
       "storybook-static/**",
+      // git worktree の置き場所。別のブランチのコードなので、ここからは検査しない
+      ".claude/worktrees/**",
     ],
   },
   {
