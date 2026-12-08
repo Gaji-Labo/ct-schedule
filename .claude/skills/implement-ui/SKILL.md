@@ -16,6 +16,10 @@ description: 社内アプリの画面・コンポーネント・Story を実装�
 1. `docs/design/` を読む。`principles.md`（文脈と原則）、`apps/<アプリ名>.md`（アプリ固有の文脈）、`rules.md`（ルールの索引）は全部
 2. ルールの本文を読む。`src/design-system/foundations/` の MDX（Colors・Typography・Layout・Elevation・Introduction）と `src/design-system/tokens.ts` は全部。MDX の一覧表は `tokens.ts` から表示しているので、値と用途は `tokens.ts` で確かめる
 3. 使えそうな部品の Story と docs（`parameters.docs.description`）、ガイドライン（`src/design-system/guidelines/*.mdx`）を、`rules.md`「コンポーネント」の表から探して読む
+   - Storybook が起動していれば、Storybook MCP の `docs-list` で部品を探し、`docs-show` で Story のコード・Props・ガイドラインをまとめて引いてよい。起動していなければファイルを読む
+   - MCP を使ったときも、次はファイルで確かめる（CLAUDE.md「Storybook MCP」）
+     - variant・size の使い分け: 部品の Story ファイルの `parameters.docs.description`。MCP には出ない
+     - import 元（既存のコード）と Props（部品のファイル）: MCP の例の import は正しくなく、cva の Props（`variant`・`size`）は欠けている
 4. 似た画面がすでにあれば、その画面の Story（`src/design-system/pages/`）と実装を読み、組み立て方をそろえる
 
 ### 画面の要件ファイルを確かめる（画面を作る・直すとき）
@@ -45,6 +49,7 @@ description: 社内アプリの画面・コンポーネント・Story を実装�
 ## 2. 部品を選ぶ
 
 - `docs/design/rules.md`「コンポーネント」の表から選び、リンク先の Story の docs とガイドラインに従う。表にない組み合わせをするときは、その部品のガイドラインの OK / NG に従う
+  - Storybook が起動していれば、表に加えて MCP の `docs-list` でも探す（アプリ固有の部品も載っている）。新しく部品を作る前に、似た部品がないかをここで確かめる
 - 足りない部品があれば、**画面より先に**部品と Story を作る（`src/app/components/`）。画面の中だけで使う独自カード・独自ラベルは作らない
   - 部品の Story の `title` は、どのアプリでも使える部品なら `UI/<部品名>`、そのアプリ専用なら `Apps/<アプリ名>/Components/<部品名>`（`<アプリ名>` は `docs/design/apps/<アプリ名>.md`「Storybook での名前」）。迷ったら「別の社内アプリでもそのまま使えるか」で決める
 

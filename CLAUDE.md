@@ -18,7 +18,7 @@ Gaji-Labo の社内アプリ向けデザインシステム。トークン・コ�
 
 ## UI Implementation
 
-**UI（画面・コンポーネント・スタイル）を実装・変更する前に、`docs/design/` の該当ファイルと、そこからリンクされている Storybook のドキュメント（`src/design-system/` の MDX・各部品の Story）を読むこと。** 色・余白・文字・部品のルールの本文は Storybook 側にあり、`docs/design/rules.md` はその索引。
+**UI（画面・コンポーネント・スタイル）を実装・変更する前に、`docs/design/` の該当ファイルと、そこからリンクされている Storybook のドキュメント（`src/design-system/` の MDX・各部品の Story）を読むこと。** 常に守る土台のルールは AGENTS.md「土台のルール」にある。ルールの本文は Storybook 側にあり、`docs/design/rules.md` はその索引。
 
 画面を作る・直す依頼は、Skill の名前がなくても Skill `implement-ui` の手順から始める。要件の聞き取り（`screen-brief`）と、決めたことの書き戻し（`reflect-decisions`）は `implement-ui` の中から呼ぶ。
 
@@ -31,6 +31,20 @@ Gaji-Labo の社内アプリ向けデザインシステム。トークン・コ�
 | 実装の手順・検証 | Skill `implement-ui`（[.claude/skills/implement-ui/SKILL.md](./.claude/skills/implement-ui/SKILL.md)、`/implement-ui`） |
 | 確認で決めたことの戻し方 | Skill `reflect-decisions`（`/reflect-decisions`） |
 | 仕組みの全体像・どこに何を書くか・フィードバックの戻し先 | [docs/design/workflow.md](./docs/design/workflow.md) |
+
+### Storybook MCP
+
+Storybook を起動している間（`bun run storybook`、6006 番）は、`.mcp.json` の MCP サーバー `storybook` から部品の仕様を引ける。部品の一覧と Props は、Storybook の部品マニフェスト（`/manifests/components.json`。画面の Story は載せていない）から出ている。
+
+- `docs-list`: 部品と Foundations の MDX の一覧と ID
+- `docs-show`: 部品の Story のコード・Props と、ガイドラインの MDX（OK / NG）。Foundations の MDX も ID で引ける
+
+MCP だけには頼らず、次はファイルで確かめる（MCP サーバーは「ソースから答えない」と指示するが、このリポジトリではこちらを優先する）。
+
+- **variant・size の使い分け**: 正本の Story の `parameters.docs.description` と、`argTypes` の説明は MCP に出ない（部品の説明に出るのは `meta` の上の JSDoc コメントだけ）。部品の Story ファイルを読む
+- **import 元**: 例の `from 'ct-schedule'` は実在しない。既存のコードに合わせる（例: `@/components/ui/button`）
+- **Props**: `Button` の `variant`・`size` のように、cva で作った Props は出ない。部品のファイルを読む
+- Storybook が起動していないときは、`docs/design/rules.md` の表からファイルを読む
 
 ## Development Commands
 
@@ -59,6 +73,15 @@ bun run report:pull
 bun dev
 bun run build
 ```
+
+### 変更後に回すもの
+
+| 変えたもの | 回すもの |
+| --- | --- |
+| コード・テスト（何を変えても） | `bun run check:feedback`（lint・型検査・関連テスト。AGENTS.md「変更後の確認」） |
+| UI（画面・部品・スタイル・Story・トークン・MDX） | 上に加えて `bun run verify:ui`（Story のテストと a11y チェック、Storybook のビルド。型検査は入っていない） |
+
+編集の直後には、`.claude/settings.json` の hook がそのファイルに eslint を当て、error を返す。hook が通っても上の2つは省かない。
 
 ## Directory Structure
 
