@@ -13,6 +13,7 @@ export default [
       "dist/**",
       "build/**",
       "storybook-static/**",
+      ".claude/worktrees/**",
     ],
   },
   {
