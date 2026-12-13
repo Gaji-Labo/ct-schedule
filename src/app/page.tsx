@@ -1,6 +1,6 @@
-import { getUsers, getUserBySlackId, getHolidays } from "@/app/actions";
+import { getUsers, getUserBySlackId, getHolidays, getSkips } from "@/app/actions";
 import { auth } from "@/auth";
-import { CTScheduleCarousel } from "@/components/CTScheduleCarousel";
+import { CTScheduleCarouselContainer } from "@/components/CTScheduleCarouselContainer";
 import { Header } from "@/components/Header";
 import { PageLayout, PageSection } from "@/components/PageLayout";
 import { SetupDataDialog } from "@/components/SetupDataDialog";
@@ -18,10 +18,11 @@ export default async function Home() {
     : null;
   const memberData = await getUsers();
   const holidays = await getHolidays();
+  const skips = await getSkips();
   const uchannels = session ? await getChannels() : [];
 
   const rounds = generateRoundRobinPairs(memberData);
-  const ctSchedules = generateCTSchedules(rounds, undefined, holidays);
+  const ctSchedules = generateCTSchedules(rounds, undefined, holidays, skips);
   const participantsMember = memberData.filter((member) => member.participate);
 
   return (
@@ -38,7 +39,7 @@ export default async function Home() {
             メンバー一覧を見る
           </Link>
         </div>
-        <CTScheduleCarousel schedules={ctSchedules} />
+        <CTScheduleCarouselContainer schedules={ctSchedules} canEditSkip={Boolean(user)} />
       </PageSection>
     </PageLayout>
   );

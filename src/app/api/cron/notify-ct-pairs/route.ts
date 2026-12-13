@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getHolidays, getUsers } from "@/app/actions";
+import { getHolidays, getSkips, getUsers } from "@/app/actions";
 import {
   generateCTSchedules,
   generateRoundRobinPairs,
@@ -17,9 +17,10 @@ export async function GET(request: Request) {
   try {
     const users = await getUsers();
     const holidays = await getHolidays();
+    const skips = await getSkips();
 
     const round = generateRoundRobinPairs(users);
-    const schedules = generateCTSchedules(round, undefined, holidays);
+    const schedules = generateCTSchedules(round, undefined, holidays, skips);
     const currentCT = getCurrentWeekCT(schedules);
 
     if (!currentCT) {
@@ -35,6 +36,15 @@ export async function GET(request: Request) {
         message: "祝日のため通知をスキップしました",
         date: currentCT.date,
         holidayName: currentCT.holidayName,
+      });
+    }
+
+    if (currentCT.isSkipped) {
+      return NextResponse.json({
+        success: true,
+        message: "CTがスキップされているため通知をスキップしました",
+        date: currentCT.date,
+        skipReason: currentCT.skipReason,
       });
     }
 

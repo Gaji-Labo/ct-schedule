@@ -1,6 +1,7 @@
 import { User } from "@/app/actions";
 import { filterFromToday, mondays, PROJECT_START_DATE } from "@/src/utils/date";
 import { getHolidayName, Holiday, isHolidayMonday } from "@/src/utils/holiday";
+import { findSkip, Skip } from "@/src/utils/skip";
 import { parse } from "date-fns";
 
 type Pair = [User, User | null];
@@ -62,6 +63,9 @@ export type CT = {
   round: Round | null;
   isHoliday: boolean;
   holidayName?: string;
+  /** 手動でスキップした週だけ true */
+  isSkipped?: boolean;
+  skipReason?: string;
 };
 export type Schedule = CT[];
 
@@ -94,6 +98,7 @@ export function generateCTSchedules(
   rounds: Round[],
   dateList: string[] = futureMondaysFromToday,
   holidays: Holiday[] = [],
+  skips: Skip[] = [],
 ): Schedule {
   if (rounds.length === 0) return [];
 
@@ -105,23 +110,27 @@ export function generateCTSchedules(
     (firstMonday.getTime() - startDate.getTime()) / (7 * 24 * 60 * 60 * 1000),
   );
 
-  let roundPointer = 0;
+  // 祝日・手動スキップの週もラウンドを1つ使う（持ち越さずに飛ばす）。
+  // 週ごとのラウンドが基準日からの週数だけで決まるので、休みの週が過ぎて一覧から消えても組み合わせは入れ替わらない
+  return dateList.map((date, index) => {
+    const round = rounds[(weekOffset + index) % rounds.length];
 
-  // オフセット分ラウンドをずらす
-  return dateList.map((date) => {
-    // 祝日の処理
     if (isHolidayMonday(date, holidays)) {
       const holidayName = getHolidayName(date, holidays);
       return { date, round: null, isHoliday: true, holidayName };
     }
 
-    const roundIndex = (weekOffset + roundPointer) % rounds.length;
-    roundPointer++;
+    const skip = findSkip(date, skips);
+    if (skip) {
+      return {
+        date,
+        round: null,
+        isHoliday: false,
+        isSkipped: true,
+        ...(skip.reason && { skipReason: skip.reason }),
+      };
+    }
 
-    return {
-      date,
-      round: rounds[roundIndex],
-      isHoliday: false,
-    };
+    return { date, round, isHoliday: false };
   });
 }
