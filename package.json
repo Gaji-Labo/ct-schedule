@@ -11,7 +11,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "verify:ui": "bun run lint && bun run test:unit && bun run test:stories && storybook build --quiet",
-    "test:unit": "bun test ./ ./.claude/skills",
+    "test:unit": "bun test ./ ./.claude/skills ./.claude/hooks",
     "report:ui": "bun .claude/skills/implement-ui/report.ts",
     "report:share": "bun .claude/skills/implement-ui/share.ts",
     "report:pull": "bun .claude/skills/implement-ui/share.ts --pull",

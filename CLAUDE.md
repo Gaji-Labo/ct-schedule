@@ -36,6 +36,8 @@ Gaji-Labo の社内アプリ向けデザインシステム。トークン・コ�
 
 Storybook を起動している間（`bun run storybook`、6006 番）は、`.mcp.json` の MCP サーバー `storybook` から部品の仕様を引ける。部品の一覧と Props は、Storybook の部品マニフェスト（`/manifests/components.json`。画面の Story は載せていない）から出ている。
 
+使えるかどうかは、セッションの始めに hook（`.claude/hooks/storybook-mcp-status.ts`）が伝える。`/mcp` が応答するかと、そのポートの Storybook がこのチェックアウトのものかを確かめている（6006 番は別のチェックアウトの Storybook が使っていることがある）。「使える」と伝えられたら、部品を探す・選ぶときはファイルより先に MCP を試す。ツールは遅延読み込みなので、ToolSearch で `select:mcp__storybook__docs-list,mcp__storybook__docs-show` を読み込んでから呼ぶ。別のポートの MCP を `--mcp-config` で渡すときは、環境変数 `STORYBOOK_MCP_URL` にも同じ URL を入れる。
+
 - `docs-list`: 部品と Foundations の MDX の一覧と ID
 - `docs-show`: 部品の Story のコード・Props と、ガイドラインの MDX（OK / NG）。Foundations の MDX も ID で引ける
 
@@ -82,6 +84,9 @@ bun run build
 | UI（画面・部品・スタイル・Story・トークン・MDX） | 上に加えて `bun run verify:ui`（Story のテストと a11y チェック、Storybook のビルド。型検査は入っていない） |
 
 編集の直後には、`.claude/settings.json` の hook がそのファイルに eslint を当て、error を返す。hook が通っても上の2つは省かない。
+
+- ファイルは Edit・Write で書き換える。python・`cat >`・`sed -i` などで書き換えない
+- Bash のあとにも hook（`.claude/hooks/lint-changed-files.ts`）が、`git status` で変わっている `src/` の ts・tsx のうち、前に lint したときから中身が変わったものに eslint を当てる
 
 ## Directory Structure
 
@@ -135,4 +140,4 @@ implement-ui-reports/           # 共有リポジトリ Gaji-Labo/implement-ui-r
 - **Test Runner**: `bun test`（bun組み込みテストランナー）
   - `bun run test`（vitest）はユニットテストには使わない。vitest は Story のテスト（`bun run test:stories`）だけを回す設定になっている
 - **Test Files**: `*.test.ts`形式
-- デザインシステム側は lint ルールのテスト（`eslint/design-system-plugin.test.ts`）と、レポートの送り方のテスト（`.claude/skills/implement-ui/share-lib.test.ts`。`bun test` だけでは拾われないので `bun run test:unit` で回す）。CT スケジュール側は `src/utils/` のビジネスロジック
+- デザインシステム側は lint ルールのテスト（`eslint/design-system-plugin.test.ts`）と、レポートの送り方のテスト（`.claude/skills/implement-ui/share-lib.test.ts`。`bun test` だけでは拾われないので `bun run test:unit` で回す）、hook の判定のテスト（`.claude/hooks/lib.test.ts`。同じく `test:unit`）。CT スケジュール側は `src/utils/` のビジネスロジック

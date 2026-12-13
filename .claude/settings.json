@@ -17,6 +17,25 @@
             "command": "bun \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-edited-file.ts"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-changed-files.ts"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/storybook-mcp-status.ts"
+          }
+        ]
       }
     ]
   }

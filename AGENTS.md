@@ -20,7 +20,7 @@ UI（画面・部品・スタイル・Story）を書くときは、頼まれて�
 
 部品の細部は、使うときに引く。
 
-- Storybook を起動していれば、Storybook MCP（`docs-list`・`docs-show`）
+- Storybook MCP（`docs-list`・`docs-show`）が使えるときは、まずこちらを試す
 - ファイル: 部品の Story・ガイドラインの MDX・`src/design-system/tokens.ts`。どれを読むかは [rules.md](docs/design/rules.md) の表
 
 MCP に出ないものと、ファイルで確かめることは [CLAUDE.md「Storybook MCP」](CLAUDE.md)。
