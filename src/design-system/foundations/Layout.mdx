@@ -18,6 +18,8 @@ import {
 
 ページは「`PageHeader`（パンくず → h1 と右端の操作）→ `PageSection` を並べる」の形にします。ログイン状態つきの見出しは `Header`（中で `PageHeader` を使う）を使います。
 
+見出しの無いまとまり（ページ全体にかかる注意の `Alert`、人数などの数字のまとめ）も、`PageSection` の `title` を省いて入れます。`PageLayout` の直下に並べるのは `PageHeader`（または `Header`）と `PageSection` だけにします（ダイアログのように画面に重ねて出すものは除く）。間隔は `PageLayout` の `gap-10` で決まるので、外側に余白を足しません。
+
 <PageSkeletonDiagram />
 
 <PageLayoutTable />
