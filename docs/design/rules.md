@@ -7,6 +7,7 @@
 ## 読み方
 
 - 下の「場所」はリポジトリ内のファイルと、Storybook のサイドバーでの名前を並べている。AI はファイルを、人は Storybook（`bun run storybook`）を開く
+- Storybook が起動していれば、AI は Storybook MCP（`docs-list`・`docs-show`）でも部品の Story のコード・Props・ガイドラインを引ける。Story の docs（variant・size の使い分け）は出ないので、ファイルで読む。足りないところと使い方は [CLAUDE.md](../../CLAUDE.md)「Storybook MCP」
 - Foundations の MDX にある一覧表（色・文字・余白・角丸・階層など）は、`src/design-system/tokens.ts` のデータから表示している。値と用途を確かめるときは `tokens.ts` も読む
 - 判断の理由（静かな UI、部品の組み合わせで作る など）は [principles.md](./principles.md) にある
 
@@ -29,6 +30,19 @@ Semantic トークンだけを使う。パレット色・色の任意値は使�
 WCAG 2.2 AA。文字は 4.5:1、部品の境界と色だけで意味を伝えるものは 3:1。
 
 - 場所: `src/design-system/foundations/Colors.mdx`（Foundations/Colors）の「コントラスト」、`src/design-system/contrast.test.ts`
+
+## アクセシビリティ
+
+WCAG 2.2 AA。`bun run test:stories` で全 Story に axe を当て、違反があれば落とす。直すまで残す部品の違反は、決まった場所にまとめて止める。
+
+| 知りたいこと | 場所 |
+| --- | --- |
+| axe で見る基準（WCAG 2.2 AA のタグ）と、違反で落とす設定 | `.storybook/preview.tsx` の `parameters.a11y` |
+| 色のコントラスト | 上の「コントラスト」 |
+| 部品ごとの読み上げ・操作の注意（リンクの文言、`aria-current` など） | `src/design-system/guidelines/*.mdx`（Storybook: 各部品の「ガイドライン」） |
+| 直すまで残す部品の既知の違反と、Story での止め方 | `src/design-system/a11y-known.ts` |
+
+違反を見つけたときの直し方・止め方の手順は Skill `implement-ui`「5. 検証する」にある。
 
 ## レイアウト
 
@@ -89,9 +103,9 @@ Tailwind の既定スケール（4px グリッド）を使う。任意値は使�
 | パレット色の直書き（`bg-gray-100`, `text-black`, `bg-white` など）、色の任意値（`bg-[#e5e5e5]`）、`style` での色指定 | Foundations/Colors「使い方のルール」 | `design-system/no-palette-color`（`style` は対象外） |
 | 任意値（`p-[13px]`, `max-w-[425px]`, `leading-[1.8]`） | Foundations/Layout「Spacing」 | `design-system/no-arbitrary-value` |
 | 画面ごとに `<main>` の余白・最大幅・間隔を書く | Foundations/Layout「ページの骨組み」 | — |
-| `DialogContent` の幅を `className` で決める（`sm:max-w-md` など） | UI/Dialog「ガイドライン」 | — |
-| カード・ボタン・入力欄などの面に影を付ける（`shadow-sm`, `shadow`） | Foundations/Elevation | — |
-| 見出しの `leading-none`、字間を詰める `tracking-tight` | Foundations/Typography「サイズと行間」 | — |
-| `<button>` や `<input>` の自作スタイリング | UI/Button・UI/Input の「Docs」 | — |
+| `DialogContent` の幅を `className` で決める（`sm:max-w-md` など） | UI/Dialog「ガイドライン」 | `design-system/no-dialog-content-width` |
+| カード・ボタン・入力欄などの面に影を付ける（`shadow-sm`, `shadow`） | Foundations/Elevation | `design-system/no-surface-shadow`（`shadow-md`・`shadow-lg` 以外の強さの影） |
+| 見出しの `leading-none`、字間を詰める `tracking-tight` | Foundations/Typography「サイズと行間」 | `design-system/no-tight-typography`（見出しは `h1`〜`h6` と名前が `Title` で終わる部品） |
+| `<button>` や `<input>` の自作スタイリング | UI/Button・UI/Input の「Docs」 | `design-system/no-raw-form-element`（`className` を付けた生タグ。`ui/` は対象外） |
 | `className` で variant の見た目を上書き（`<Button className="bg-red-500">`） | Foundations/Introduction「基本ルール」、UI/Button「ガイドライン」 | 色の部分は検出される |
 | 画面ごとの独自カードや独自ラベル | Foundations/Introduction「基本ルール」 | — |
