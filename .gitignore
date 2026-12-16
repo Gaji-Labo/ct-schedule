@@ -50,3 +50,5 @@ next-env.d.ts
 /.implement-ui
 # レポートをためる共有リポジトリ (Gaji-Labo/implement-ui-reports) の clone。report:share / report:pull が作る
 /implement-ui-reports
+# Claude Code が作る git worktree（中身は別ブランチの作業ツリー）
+/.claude/worktrees
