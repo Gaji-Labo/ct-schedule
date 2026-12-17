@@ -1,0 +1,36 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}} | デザインハーネス比較</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eceef1;color:#20232b;font:14px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}header,nav,section,button,.label{display:flex;align-items:center}
+header{padding:16px 22px;justify-content:space-between;gap:12px;background:white;border-bottom:1px solid #d9dde3;flex-wrap:wrap}
+h1{font-size:17px;margin:0;letter-spacing:.02em}p{margin:5px 0 0;font-size:13px;color:#535962}
+nav{gap:8px}button{background:white;border:1px solid #d6dae0;color:inherit;font:inherit;font-size:13px;font-weight:500;padding:0 12px;min-height:35px;cursor:pointer;border-radius:7px;gap:6px;justify-content:center}button:hover{background:#eee}section{background:#eff1f4;padding:3px;border-radius:9px}section button{border:none;background:transparent;color:#555d68;min-height:31px}button[aria-pressed=true]{background:white;color:#13171f;box-shadow:0 1px 4px #16223820;font-weight:650}
+main{display:flex;gap:16px;padding:0 18px 18px;min-height:0;flex:1}article{flex:1;min-width:0;display:flex;flex-direction:column}.label{height:50px;flex:none;gap:9px;font-weight:650}.label span{font:600 12px monospace;color:white;background:#525a6b;width:23px;text-align:center;line-height:23px;border-radius:6px}article+article span{background:#235d51}small{font-size:12px;font-weight:400;color:#5d6370;margin-left:auto}
+iframe{width:100%;flex:1;min-height:0;border:1px solid #d5d9df;border-radius:10px;background:white;box-shadow:0 2px 5px #18223807}
+[data-view=a] #b,[data-view=b] #a{display:none}dialog{border:0;border-radius:14px;padding:25px;max-width:min(470px,90vw);line-height:1.8}dialog::backdrop{background:#11182765}dialog button{margin:18px 0 0 auto}dialog p{font-size:14px;margin-top:14px}
+@media(max-width:850px){header{padding:10px 12px;gap:8px}nav{width:100%;justify-content:space-between;gap:4px}button{font-size:12px;padding:0 9px}main{padding:0 8px 8px;gap:6px}.label{height:40px;font-size:12px}small{display:none}p{font-size:12px} [data-view=both]{flex-direction:column} [data-view=both] article{min-height:0}}
+
+header>div{flex:1;min-width:min(330px,100%)}
+details{margin-top:5px;font-size:13px;color:#535962}
+summary{cursor:pointer;width:fit-content}
+details[open]{width:100%}
+header:has(details[open])>div{flex-basis:100%}
+#brief{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42dvh;overflow:auto;padding:0 12px 12px 0;color:#20232b;line-height:1.75;overscroll-behavior:contain}
+@media(max-width:440px){nav button{padding:0 5px;gap:3px}nav{flex-wrap:wrap}}
+</style>
+<header><div><h1>デザインハーネスの比較</h1><details><summary>共通依頼文　{{title}}</summary><div id="brief" tabindex="0">{{brief}}</div></details></div>
+<nav><section aria-label="表示切替"><button data-mode="both">並べて表示</button><button data-mode="a">A のみ</button><button data-mode="b">B のみ</button></section>
+<button id="reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>リセット</button><button id="info">比較条件</button></nav></header>
+<main><article id="a"><div class="label"><span>A</span>ハーネスなし<small>独自のスタイルと部品</small></div><iframe title="ハーネスなし" sandbox="allow-scripts allow-forms"></iframe></article>
+<article id="b"><div class="label"><span>B</span>ハーネスあり<small>Gaji-Labo のデザイン原則・トークン・部品</small></div><iframe title="ハーネスあり" sandbox="allow-scripts allow-forms"></iframe></article></main>
+<dialog><h1>比較条件</h1>{{conditions}}<button onclick="this.closest('dialog').close()">閉じる</button></dialog>
+<script>
+const frames=document.querySelectorAll('iframe'),buttons=document.querySelectorAll('[data-mode]')
+function view(mode){document.querySelector('main').dataset.view=mode;buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))}
+buttons.forEach(b=>b.onclick=()=>view(b.dataset.mode))
+view(innerWidth<=850?'a':'both')
+const sources={{sources}}
+function reset(){frames.forEach((frame,i)=>frame.srcdoc=sources[i])}
+document.querySelector('#reset').onclick=reset
+document.querySelector('#info').onclick=()=>document.querySelector('dialog').showModal()
+reset()
+</script></html>
