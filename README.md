@@ -17,6 +17,8 @@ bun run storybook   # カタログ
 bun run verify:ui   # lint → test → Story のテスト（play・a11y）→ Storybook ビルド
 ```
 
+初回は `bun install` のあとに `bunx playwright install chromium-headless-shell` を実行する（`test:stories` / `verify:ui` に必要）。
+
 ## CT Schedule 🗓️
 
 デザインシステムを使って作った最初のアプリです。CT の組み合わせを管理します。  

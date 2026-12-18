@@ -67,6 +67,8 @@ description: 社内アプリの画面・コンポーネント・Story を実装�
   - 置き場所は、その画面の Story ファイルの中。2画面以上で同じ代用品が必要になったときだけ `src/design-system/mocks/` に切り出し、使う側の Story からはそこを import する
   - 代用品は本物と同じ部品・variant で組む（パレット色の直書きなど、本物に残っている既知の違反は写さない）
 - 画面間のリンクは `href="/?path=/story/<Story の ID>"` と `target="_top"` で Storybook 内を移動させる。ID は `title` を小文字にして `/` と空白を `-` に変え、`--default` を付けたもの。リンク先も今回 `drafts/` に作るなら `drafts-<アプリ名>-<画面名>--default`、すでに `pages/` にあるなら `apps-<アプリ名>-pages-<画面名>--default`（例: `apps-ctスケジュール-pages-メンバー一覧--default`）
+  - Story 名の部分は export 名を単語ごとにハイフンでつないだ小文字（NoMatch → `--no-match`、SignedOut → `--signed-out`）
+- URL のクエリで表示が変わる画面は `parameters.nextjs` に `appDirectory`・`navigation` を書き、Story ごとに `navigation.query` を渡す。書き換えは `getRouter().replace` を play 関数で確かめる
 
 ### Drafts から Pages に移す
 
@@ -106,6 +108,7 @@ description: 社内アプリの画面・コンポーネント・Story を実装�
 bun run verify:ui   # lint（design-system/* ルール）→ test → Story のテスト（play 関数・a11y チェック）→ Storybook ビルド（MDX のドキュメントも含む）
 ```
 
+- 初回は `bun install` のあとに `bunx playwright install chromium-headless-shell` を実行する（`test:stories` / `verify:ui` に必要）
 - 新規・変更したコードは **lint のエラー0件・警告0件**
 - `eslint.config.mjs` の「既知の違反」リストに入っているファイルは警告扱いになっている。置き換えたらリストから外してエラー扱いに戻す
 - Story のテスト（`bun run test:stories`、@storybook/addon-vitest）は、全 Story を描画して play 関数を動かし、axe（WCAG 2.2 AA）を当てる。違反は Story・規則・要素のセレクタ・理由（コントラスト比など）つきで出る。1つのファイルだけなら `bun run test:stories <Story のファイル>` で回せる
@@ -116,6 +119,8 @@ bun run verify:ui   # lint（design-system/* ルール）→ test → Story の�
 - トークンを追加・変更したら、`src/design-system/contrast.test.ts` の組み合わせ（文字と地、部品の境界と地）に足す
 
 Storybook（`bun run storybook`、http://localhost:6006）で次を確かめる。`verify:ui` が通っても、見た目の崩れ（横へのはみ出しなど）は検出されない。
+
+起動中に新しい Story ファイルを足したときは、見た目を確かめる前に Storybook を再起動する（新しいファイルにだけあるクラスが CSS に入らないことがある）。
 
 - [ ] **横にはみ出していない**。作った・変えた画面の Story をそれぞれ `iframe.html?id=<story-id>&viewMode=story` で開き、幅 375px と 1280px の両方で次の JS が `false` を返すことを確かめる
 
