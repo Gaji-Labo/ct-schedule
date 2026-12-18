@@ -14,6 +14,8 @@ import { DoDont, UsageRules } from "./GuidelineBlocks";
     <>placeholder は入力例にとどめる（「例: 1234」）。</>,
     <>内容に合った <code>type</code> を使う（<code>number</code> / <code>email</code> / <code>search</code> など。スマホのキーボードも変わる）。</>,
     <>検索は Enter か検索ボタンで確定してから結果を更新する。</>,
+    <>絞り込んだら、検索欄の下に「「検索語」に当てはまる○○：N件」を <code>role="status"</code> の領域で出し、解除する操作（<code>Button</code> の <code>ghost</code>・<code>sm</code>）を並べる。領域は絞り込む前から置く。</>,
+    <>検索欄を空にしたとき（× を含む）は、確定を待たずに絞り込みを解除してよい。</>,
     <>入力エラーは <code>aria-invalid</code> を付け、何がだめでどう直せばいいかを <code>InputErrorMessage</code> で入力欄の下に書き、<code>aria-describedby</code> で結ぶ。</>,
   ]}
   ng={[
