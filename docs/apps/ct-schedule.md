@@ -34,6 +34,7 @@ src/
 │   ├── member.ts               # ラウンドロビンアルゴリズム
 │   ├── date.ts                 # 日付ユーティリティ
 │   ├── holiday.ts / google-calendar.ts  # 祝日の取得
+│   ├── skip.ts                 # 手動スキップ（CT を休む週）
 │   └── *.test.ts
 ├── lib/
 │   └── slack.ts                # Slack API
@@ -170,6 +171,27 @@ CTペアリング対象メンバー（Slackユーザーとは独立した管理�
 - `participate`: 参加フラグ（CTペアリングに含めるか）
 
 **重要**: `users`テーブルと`member`テーブルは独立。ログインせずともメンバー追加可能。
+
+### holidays table
+祝日（cron `sync-holidays` が Google カレンダーから毎月同期）
+- `date` (PK), `name`, `updated_at`
+
+### ct_skips table
+手動で CT をスキップした週。トップページの週カードから、ログインした人なら誰でも設定・取り消しできる。
+スキップした週は組み合わせを作らず、Slack 通知も送らない。祝日と同じく、その週のペアは翌週に持ち越さずお休みにする（翌週以降の組み合わせは変わらない）。
+- `date` (PK): スキップした月曜日
+- `reason`: 理由（任意、20文字まで。空なら画面には「CTなし」と出す）
+- `created_by`: 設定した人の Slack User ID
+- `created_at`
+
+```sql
+CREATE TABLE public.ct_skips (
+  date DATE PRIMARY KEY,
+  reason TEXT,
+  created_by TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
 
 ## Common Patterns
 

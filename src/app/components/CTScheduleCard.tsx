@@ -22,35 +22,72 @@ const CTScheduleItem = ({ user }: { user: User }) => (
 type Props = {
   schedule: CT;
   index: number;
+  /**
+   * ペアの並べ方。`stack` は縦に1列（横に送るカルーセル用）、
+   * `grid` は md から2列・xl から3列（カードを横幅いっぱいに縦に並べる一覧 CTScheduleList 用）
+   */
+  pairLayout?: "stack" | "grid";
+  /** カードの下に置く操作（CTの中止・再開など）。ログイン中だけ渡す */
+  action?: React.ReactNode;
 };
 
-export const CTScheduleCard = ({ schedule, index }: Props) => {
+/** grid のときのタイル内の列。名前の2列を同じ幅にして、タイル同士でも2人目の位置をそろえる */
+const PAIR_TILE_COLUMNS = "auto minmax(0, 1fr) auto minmax(0, 1fr) auto";
+
+/** 祝日・手動スキップの週に、組み合わせの代わりに出す文言 */
+export const getNoCTLabel = (schedule: CT): string | undefined => {
+  if (schedule.isHoliday) return schedule.holidayName;
+  if (schedule.isSkipped) return schedule.skipReason ?? "CTなし";
+  return undefined;
+};
+
+export const CTScheduleCard = ({
+  schedule,
+  index,
+  pairLayout = "stack",
+  action,
+}: Props) => {
+  const isNoCTWeek = schedule.isHoliday || schedule.isSkipped;
+  const isGrid = pairLayout === "grid";
+
   return (
     <div
       className={cn(
         "border rounded-lg p-4 flex-shrink-0 min-w-[300px]",
+        // 操作 (action) をカードの下端にそろえる
+        "flex flex-col",
         index === 0 && "border-2 border-highlight-current",
-        schedule.isHoliday && "bg-gray-100",
+        isNoCTWeek && "bg-gray-100",
       )}
     >
       <h2 className="text-lg font-semibold leading-snug mb-4 text-center">
         <time dateTime={schedule.date}>{schedule.date}</time>
       </h2>
-      {schedule.isHoliday && (
+      {isNoCTWeek && (
         <Badge className="grid text-center bg-gray-400 rounded-full hover:bg-gray-400">
-          {schedule.holidayName}
+          {getNoCTLabel(schedule)}
         </Badge>
       )}
-      {/* 番号 / 1人目 / × / 2人目 / ハドル の5列。各行は subgrid で列を共有し、2人目の位置を行ごとにそろえる */}
+      {/*
+        番号 / 1人目 / × / 2人目 / ハドル の5列で、2人目の位置を行ごとにそろえる。
+        stack: 各行は subgrid で列を共有する。
+        grid: ペアをタイルにして横に並べ、タイルごとに同じ列幅（1fr）を持たせてそろえる
+      */}
       <div
-        className="grid gap-y-2"
-        style={{ gridTemplateColumns: "repeat(5, auto)" }}
+        className={
+          isGrid ? "grid gap-2 md:grid-cols-2 xl:grid-cols-3" : "grid gap-y-2"
+        }
+        style={isGrid ? undefined : { gridTemplateColumns: "repeat(5, auto)" }}
       >
         {schedule.round?.map((pair, pairIndex) => (
           <div
             key={pairIndex}
-            // 奇数行だけ面を付けて、組み合わせの区切りをわかりやすくする
-            className="col-span-5 grid grid-cols-subgrid items-center gap-x-2 p-3 rounded-md odd:bg-muted"
+            className={cn(
+              "grid items-center gap-x-2 p-3 rounded-md",
+              // stack は奇数行だけ面を付けて区切りを示す。grid は横にも並ぶので全タイルに面を付ける
+              isGrid ? "bg-muted" : "col-span-5 grid-cols-subgrid odd:bg-muted",
+            )}
+            style={isGrid ? { gridTemplateColumns: PAIR_TILE_COLUMNS } : undefined}
           >
             <span className="text-right tabular-nums text-muted-foreground text-xs">
               {pairIndex + 1}
@@ -98,6 +135,7 @@ export const CTScheduleCard = ({ schedule, index }: Props) => {
           </div>
         ))}
       </div>
+      {action && <div className="mt-auto flex justify-center pt-4">{action}</div>}
     </div>
   );
 };
