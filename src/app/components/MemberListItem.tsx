@@ -13,10 +13,11 @@ type Props = {
  */
 export const MemberListItem = ({ member, action }: Props) => (
   <div className="flex items-center justify-between gap-3 px-3">
-    <div className="flex items-center gap-2">
+    {/* min-w-0 と break-words: 長い表示名を折り返し、狭い画面で行が横にはみ出さないようにする */}
+    <div className="flex min-w-0 items-center gap-2">
       <UserAvatar user={member} />
-      <span className="font-semibold">{member.slack_display_name}</span>
-      <div className="flex items-center gap-1 text-sm">
+      <span className="min-w-0 break-words font-semibold">{member.slack_display_name}</span>
+      <div className="flex shrink-0 items-center gap-1 text-sm">
         <span
           aria-hidden
           className={`h-2 w-2 rounded-full ${member.participate ? "bg-success" : "bg-border"}`}
