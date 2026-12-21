@@ -20,6 +20,7 @@ const meta = {
           "",
           "- 見出しに人数を出す（`参加（20人）`）。CT組み合わせ表の「CTの参加者：○人」と同じ数になる",
           "- 0人のときは `emptyText` を出す（見出しは残す）",
+          "- 検索で絞り込んだときは `shownMembers` に当てはまる人だけを渡す。見出しの人数は `members`（全員）のまま。当てはまる人がいなければ `noMatchText`（既定「当てはまるメンバーはいません」）を出す",
           "- 用語: **メンバー** = Slack 連携で登録された社員全員、**参加者** = そのうち CT に参加している人（docs/design/apps/ct-schedule.md）",
         ].join("\n"),
       },
@@ -41,4 +42,24 @@ export const NonParticipants: Story = {
 /** 0人のとき */
 export const Empty: Story = {
   args: { label: "不参加", members: [], emptyText: "不参加のメンバーはいません" },
+};
+
+/** 検索で絞り込んだとき。見出しは全員の人数（4人）のまま、当てはまる人だけを並べる */
+export const Filtered: Story = {
+  args: {
+    label: "参加",
+    members: participants,
+    shownMembers: participants.slice(0, 1),
+    emptyText: "CTに参加しているメンバーはいません",
+  },
+};
+
+/** 検索で絞り込んで、このグループに当てはまる人がいないとき */
+export const NoMatch: Story = {
+  args: {
+    label: "参加",
+    members: participants,
+    shownMembers: [],
+    emptyText: "CTに参加しているメンバーはいません",
+  },
 };
