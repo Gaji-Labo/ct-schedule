@@ -1,6 +1,7 @@
 "use server";
 import { auth } from "@/auth";
 import { Holiday } from "@/src/utils/holiday";
+import { normalizeSkipReason, Skip } from "@/src/utils/skip";
 import { neon } from "@neondatabase/serverless";
 
 function getDataBaseUrl() {
@@ -164,4 +165,40 @@ export async function saveHolidaysToDB(holidays: Holiday[]): Promise<void> {
         updated_at = NOW()
     `;
   }
+}
+
+export async function getSkips(): Promise<Skip[]> {
+  const result = await sql`
+    SELECT TO_CHAR(date, 'YYYY-MM-DD') as date, reason FROM public.ct_skips
+  `;
+  return result as Skip[];
+}
+
+const SKIP_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** date は "yyyy-MM-dd"。すでにスキップしている週なら理由を上書きする */
+export async function addSkip(date: string, reason: string): Promise<void> {
+  const session = await auth();
+  if (!session?.user?.slack_user_id) {
+    throw new Error("ログインしてください");
+  }
+  if (!SKIP_DATE_PATTERN.test(date)) {
+    throw new Error(`日付の形式が正しくありません: ${date}`);
+  }
+  const normalizedReason = normalizeSkipReason(reason);
+
+  await sql`
+    INSERT INTO ct_skips(date, reason, created_by)
+    VALUES(${date}, ${normalizedReason}, ${session.user.slack_user_id})
+    ON CONFLICT(date)
+    DO UPDATE SET reason = EXCLUDED.reason
+  `;
+}
+
+export async function removeSkip(date: string): Promise<void> {
+  const session = await auth();
+  if (!session?.user?.slack_user_id) {
+    throw new Error("ログインしてください");
+  }
+  await sql`DELETE FROM ct_skips WHERE date = ${date}`;
 }

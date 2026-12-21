@@ -93,6 +93,8 @@
     --border: var(--neutral-300);
     --input: var(--neutral-450);
     --ring: var(--neutral-950);
+    /* 入力エラー。エラーのある入力欄の枠とエラー文に使うので、文字の基準 4.5:1 以上 */
+    --invalid: var(--red-700);
 
     /* ---------- Semantic: feedback ---------- */
     --success: var(--green-500);
@@ -181,6 +183,7 @@
     --border: var(--neutral-700); /* 1.91:1 */
     --input: var(--neutral-550); /* 黒地 3.27:1 */
     --ring: var(--neutral-300);
+    --invalid: var(--red-400);
 
     --success: var(--green-700);
     --success-foreground: var(--neutral-50);
@@ -205,7 +208,7 @@
     /* アプリ固有 (CT スケジュール) */
     --status-holiday: var(--neutral-800);
     --status-holiday-foreground: var(--neutral-400);
-    --status-rest: var(--neutral-600);
+    --status-rest: var(--neutral-500);
     --status-rest-foreground: var(--neutral-50);
     --highlight-current: var(--neutral-500);
 
