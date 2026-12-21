@@ -35,7 +35,7 @@ type Props = {
 const PAIR_TILE_COLUMNS = "auto minmax(0, 1fr) auto minmax(0, 1fr) auto";
 
 /** 祝日・手動スキップの週に、組み合わせの代わりに出す文言 */
-const getNoCTLabel = (schedule: CT): string | undefined => {
+export const getNoCTLabel = (schedule: CT): string | undefined => {
   if (schedule.isHoliday) return schedule.holidayName;
   if (schedule.isSkipped) return schedule.skipReason ?? "CTなし";
   return undefined;

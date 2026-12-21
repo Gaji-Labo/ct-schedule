@@ -18,7 +18,8 @@ const meta = {
           "今週の本人の CT の相手を1行で見せる。CT組み合わせ表の一番上に置く（ログインしているときだけ）。",
           "",
           "- 相手のアバター・名前と、相手との Slack ハドルを始めるボタン",
-          "- 祝日の週は祝日名、相手がいない週は「お休み」を出す",
+          "- 祝日の週は祝日名、手動でスキップした週はスキップの理由（なければ「CTなし」）を出す。文言は CTScheduleCard と同じ",
+          "- 相手がいない週は、CTScheduleCard と同じ月の円と太字の「お休み」を出す",
           "- 本人がその週の組み合わせにいない（CT に参加していない）ときは何も出さない",
         ].join("\n"),
       },
@@ -44,6 +45,20 @@ export const Rest: Story = {
 export const Holiday: Story = {
   args: {
     schedule: { date: "2026/11/23(月)", round: null, isHoliday: true, holidayName: "勤労感謝の日" },
+  },
+};
+
+/** 今週は手動でスキップした（理由あり） */
+export const Skipped: Story = {
+  args: {
+    schedule: { date: "2026/12/28(月)", round: null, isHoliday: false, isSkipped: true, skipReason: "年末休み" },
+  },
+};
+
+/** 今週は手動でスキップした（理由なし） */
+export const SkippedWithoutReason: Story = {
+  args: {
+    schedule: { date: "2026/12/28(月)", round: null, isHoliday: false, isSkipped: true },
   },
 };
 
